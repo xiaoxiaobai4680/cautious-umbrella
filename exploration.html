@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>偏好探索 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-dark: #2A223D;
+      --secondary-gray: #5C617A;
+      --accent-rose: #B56A7A;
+      --highlight-ivory: #F4F1ED;
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --text-dark: #1a1a1a;
+      --text-muted: rgba(244, 241, 237, 0.6);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--primary-dark);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      line-height: 1.7;
+    }
+    
+    /* 背景效果 */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(181, 106, 122, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(111, 168, 161, 0.08) 0%, transparent 50%),
+        linear-gradient(135deg, var(--primary-dark) 0%, #1a1528 100%);
+      animation: breathe 8s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    /* 初始配置提示弹层 */
+    .init-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .init-modal {
+      width: min(720px, 100%);
+      background: rgba(244, 241, 237, 0.06);
+      border: 1px solid rgba(244, 241, 237, 0.14);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .init-modal h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .init-modal p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 14px;
+    }
+    .init-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .init-actions button {
+      padding: 12px 18px;
+      border-radius: 16px;
+    }
+    
+    @keyframes breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.95; }
+    }
+    
+    /* 容器 */
+    .exploration-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      padding: 40px 24px;
+      animation: fadeInUp 0.8s ease;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* 卡片 */
+    .exploration-card {
+      background: rgba(244, 241, 237, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(244, 241, 237, 0.1);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* 状态提示 */
+    .status-text {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      letter-spacing: 0.5px;
+    }
+    
+    /* 问题文本 */
+    .question-text {
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--highlight-ivory);
+      margin-bottom: 40px;
+      line-height: 1.6;
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* 选项列表 */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .option-item {
+      padding: 20px 24px;
+      background: rgba(244, 241, 237, 0.08);
+      border: 2px solid rgba(244, 241, 237, 0.15);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      color: var(--highlight-ivory);
+      text-align: left;
+    }
+    
+    .option-item:hover {
+      border-color: var(--accent-rose);
+      background: rgba(244, 241, 237, 0.12);
+      transform: translateX(4px);
+    }
+    
+    .option-item.selected {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.2);
+      box-shadow: 0 0 0 3px rgba(181, 106, 122, 0.1);
+    }
+    
+    /* 按钮 */
+    .btn-next {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent-rose);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    
+    .btn-next.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .btn-next:hover.active {
+      background: #c47a8a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(181, 106, 122, 0.3);
+    }
+    
+    /* Intro 页面 */
+    .intro-section {
+      text-align: center;
+    }
+    
+    .intro-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--highlight-ivory);
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+    
+    .intro-text {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 40px;
+    }
+    
+    /* 结果页面 */
+    .result-section {
+      text-align: center;
+      display: none;
+    }
+    
+    .result-section.show {
+      display: block;
+    }
+    
+    .result-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--highlight-ivory);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    
+    .result-type {
+      font-size: 18px;
+      color: var(--accent-rose);
+      margin-bottom: 32px;
+      font-weight: 500;
+    }
+    
+    .result-core-text {
+      font-size: 18px;
+      color: var(--highlight-ivory);
+      line-height: 1.8;
+      margin-bottom: 24px;
+      padding: 0 20px;
+    }
+    
+    .result-guidance {
+      font-size: 16px;
+      color: var(--safe-green);
+      font-style: italic;
+      margin-bottom: 48px;
+      padding: 0 20px;
+    }
+    
+    .btn-continue {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent-rose);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+    
+    .btn-continue:hover {
+      background: #c47a8a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(181, 106, 122, 0.3);
+    }
+    
+    /* 响应式 */
+    @media (max-width: 640px) {
+      .exploration-container {
+        padding: 24px 16px;
+      }
+      
+      .exploration-card {
+        padding: 32px 24px;
+      }
+      
+      .question-text {
+        font-size: 18px;
+        min-height: 60px;
+      }
+      
+      .intro-title {
+        font-size: 26px;
+      }
+      
+      .result-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+  <script src="./js/evolution.js"></script>
+</head>
+<body>
+  <div class="init-overlay" id="initOverlay">
+    <div class="init-modal">
+      <h3>开始前，先给“模糊”一个起点</h3>
+      <p>
+        你可以用 1–2 分钟完成「初始配置」：它不是标签，也不决定结果，只是让系统在前 20–30% 的情境里有一个温和起始向量。<br>
+        你随时可以在体验中修正、削弱或推翻它。
+      </p>
+      <div class="init-actions">
+        <button class="btn-secondary" onclick="skipInitOnce()">这次先跳过</button>
+        <button class="btn-primary" onclick="goInitConfig()">去做初始配置</button>
+      </div>
+    </div>
+  </div>
+  <div class="exploration-container">
+    <div class="exploration-card">
+      <!-- Intro Section -->
+      <div class="intro-section" id="introSection">
+        <h1 class="intro-title">准备好开始探索了吗？</h1>
+        <p class="intro-text">
+          接下来会有 7 个问题，帮助你理解自己的偏好结构。<br>
+          没有标准答案，只有你的真实感受。<br><br>
+          你可以随时暂停，也可以随时继续。
+        </p>
+        <button class="btn-next active" id="btnStartExploration">开始探索</button>
+      </div>
+      
+      <!-- Question Section -->
+      <div id="questionSection" style="display: none;">
+        <div class="status-text">探索正在进行中</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <button class="btn-next" id="btnNext">继续</button>
+      </div>
+      
+      <!-- Result Section -->
+      <div class="result-section" id="resultSection">
+        <h2 class="result-title" id="resultTitle"></h2>
+        <div class="result-type" id="resultType"></div>
+        <p class="result-core-text" id="resultCoreText"></p>
+        <p class="result-guidance" id="resultGuidance"></p>
+        
+        <!-- 下一步引导 -->
+        <div class="next-steps" style="margin-top: 32px; padding: 20px; background: rgba(181, 106, 122, 0.1); border-radius: 16px; border: 1px solid rgba(181, 106, 122, 0.2);">
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">🎯 推荐下一步</div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <button class="btn-continue" onclick="goToChat()" style="background: var(--accent-rose);">
+              💬 开始 AI 对话 — 用你的偏好创作
+            </button>
+            <button class="btn-continue" onclick="goToInitConfig()" style="background: transparent; border: 1px solid var(--border-subtle);">
+              🎛️ 深度配置 — 设置更详细的参数
+            </button>
+            <button class="btn-continue" id="btnContinueExploration" style="background: transparent; border: 1px solid var(--border-subtle);">
+              🏠 返回应用首页
+            </button>
+          </div>
+        </div>
+        <p style="margin-top: 16px; font-size: 12px; color: var(--text-muted);">
+          你的探索结果已自动保存，AI 对话会根据你的偏好个性化回应
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // 问题数据
+    const questionsData = {
+      "flowId": "preference_exploration_v1",
+      "questions": [
+        {
+          "id": "q1",
+          "text": "当你独处、没有任何期待时，最容易浮现的感受是？",
+          "options": [
+            { "id": "q1_a", "text": "一种模糊的渴望，但说不清是什么", "tag": "A" },
+            { "id": "q1_b", "text": "放松，但有点空", "tag": "B" },
+            { "id": "q1_c", "text": "警惕，需要一点掌控感", "tag": "C" }
+          ]
+        },
+        {
+          "id": "q2",
+          "text": "如果进入一段私密的探索情境，你更在意的是？",
+          "options": [
+            { "id": "q2_a", "text": "氛围是否足够安全、可退", "tag": "A" },
+            { "id": "q2_b", "text": "是否有人真正理解你的感受", "tag": "B" },
+            { "id": "q2_c", "text": "过程是否清晰、有边界", "tag": "C" }
+          ]
+        },
+        {
+          "id": "q3",
+          "text": "你对「被看见」这件事的直觉反应更接近？",
+          "options": [
+            { "id": "q3_a", "text": "被看见让我紧张，但也隐约期待", "tag": "A" },
+            { "id": "q3_b", "text": "被看见会让我安心", "tag": "B" },
+            { "id": "q3_c", "text": "我更习惯站在观察的位置", "tag": "C" }
+          ]
+        },
+        {
+          "id": "q4",
+          "text": "当情绪变得浓烈时，你更容易？",
+          "options": [
+            { "id": "q4_a", "text": "顺着感觉下沉", "tag": "A" },
+            { "id": "q4_b", "text": "停下来确认是否安全", "tag": "B" },
+            { "id": "q4_c", "text": "想重新掌握节奏", "tag": "C" }
+          ]
+        },
+        {
+          "id": "q5",
+          "text": "如果必须在以下两者中选择，你更接近哪一个？",
+          "options": [
+            { "id": "q5_a", "text": "被引导", "tag": "A" },
+            { "id": "q5_b", "text": "被陪伴", "tag": "B" },
+            { "id": "q5_c", "text": "自我主导", "tag": "C" }
+          ]
+        },
+        {
+          "id": "q6",
+          "text": "回顾过往的亲密或想象经验，哪种状态更常出现？",
+          "options": [
+            { "id": "q6_a", "text": "强烈但短暂", "tag": "A" },
+            { "id": "q6_b", "text": "稳定但克制", "tag": "B" },
+            { "id": "q6_c", "text": "反复拉扯", "tag": "C" }
+          ]
+        },
+        {
+          "id": "q7",
+          "text": "你希望这次探索最终带给你的，是？",
+          "options": [
+            { "id": "q7_a", "text": "更了解自己隐藏的一面", "tag": "A" },
+            { "id": "q7_b", "text": "对内心需求的确认", "tag": "B" },
+            { "id": "q7_c", "text": "一种清晰与秩序感", "tag": "C" }
+          ]
+        }
+      ]
+    };
+    
+    // 结果数据
+    const resultsData = {
+      "results": {
+        "A": {
+          "title": "你正在靠近一种下沉式的探索方式",
+          "type": "下沉型探索者",
+          "coreText": "你对探索的兴趣，往往从一种模糊的吸引开始。你更在意的是被允许慢慢靠近，而不是立刻定义。",
+          "guidance": "对你来说，安全不是规则，而是节奏。"
+        },
+        "B": {
+          "title": "你正在寻找共鸣感的连接",
+          "type": "共鸣型探索者",
+          "coreText": "你真正渴望的不是刺激，而是被理解。当感受被接住时，你才会真正放松。",
+          "guidance": "当你感到被理解时，探索才会展开。"
+        },
+        "C": {
+          "title": "你需要在秩序中展开探索",
+          "type": "秩序型探索者",
+          "coreText": "你对探索保持兴趣，但前提是清晰和可控。掌控感本身就是你的安全感来源。",
+          "guidance": "在可预期的结构中，你才愿意向内打开。"
+        }
+      }
+    };
+    
+    // 状态管理
+    let currentQuestionIndex = 0;
+    let answers = [];
+    let questionStartTime = null;
+    let timeRecords = [];
+    
+    // 开始探索
+    function startExploration() {
+      document.getElementById('introSection').style.display = 'none';
+      document.getElementById('questionSection').style.display = 'block';
+      showQuestion(0);
+    }
+    
+    // 显示问题
+    function showQuestion(index) {
+      if (index >= questionsData.questions.length) {
+        showResult();
+        return;
+      }
+      
+      currentQuestionIndex = index;
+      const question = questionsData.questions[index];
+      questionStartTime = Date.now();
+      
+      // 更新问题文本
+      document.getElementById('questionText').textContent = question.text;
+      
+      // 清空并渲染选项
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = '';
+      
+      question.options.forEach(option => {
+        const optionItem = document.createElement('div');
+        optionItem.className = 'option-item';
+        optionItem.textContent = option.text;
+        optionItem.dataset.optionId = option.id;
+        optionItem.dataset.tag = option.tag;
+        optionItem.onclick = () => selectOption(optionItem, option);
+        optionsList.appendChild(optionItem);
+      });
+      
+      // 重置按钮状态
+      const btnNext = document.getElementById('btnNext');
+      btnNext.classList.remove('active');
+    }
+    
+    // 选择选项
+    function selectOption(element, option) {
+      // 计算选择耗时
+      const choiceDuration = questionStartTime ? Date.now() - questionStartTime : 0;
+      
+      // 移除其他选中状态
+      document.querySelectorAll('.option-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      
+      // 选中当前选项
+      element.classList.add('selected');
+      
+      // 激活继续按钮
+      document.getElementById('btnNext').classList.add('active');
+      
+      // 记录答案（暂时存储，等点击继续时再保存）
+      const currentAnswer = {
+        questionId: questionsData.questions[currentQuestionIndex].id,
+        optionId: option.id,
+        tag: option.tag
+      };
+      
+      // 🧬 追踪选择到演化引擎
+      if (typeof PXEvolution !== 'undefined') {
+        PXEvolution.trackChoice(option.id, choiceDuration, 'exploration');
+      }
+      
+      // 更新或添加答案
+      const existingIndex = answers.findIndex(a => a.questionId === currentAnswer.questionId);
+      if (existingIndex >= 0) {
+        answers[existingIndex] = currentAnswer;
+      } else {
+        answers.push(currentAnswer);
+      }
+    }
+    
+    // 下一题
+    function nextQuestion() {
+      const btnNext = document.getElementById('btnNext');
+      if (!btnNext.classList.contains('active')) {
+        return;
+      }
+      
+      // 记录停留时间
+      if (questionStartTime) {
+        const timeSpent = Date.now() - questionStartTime;
+        timeRecords.push({
+          questionId: questionsData.questions[currentQuestionIndex].id,
+          timeSpent: timeSpent
+        });
+      }
+      
+      // 检查是否已回答
+      const currentAnswer = answers.find(a => a.questionId === questionsData.questions[currentQuestionIndex].id);
+      if (!currentAnswer) {
+        return;
+      }
+      
+      // 显示下一题
+      showQuestion(currentQuestionIndex + 1);
+    }
+    
+    // 计算结果
+    function calculateResult(answers) {
+      const score = { A: 0, B: 0, C: 0 };
+      
+      answers.forEach(answer => {
+        score[answer.tag] += 1;
+      });
+      
+      // 平局时优先返回情绪开放度更高的类型（A > B > C）
+      if (score.A >= score.B && score.A >= score.C) return "A";
+      if (score.B >= score.A && score.B >= score.C) return "B";
+      return "C";
+    }
+    
+    // 显示结果
+    function showResult() {
+      // 记录最后一题的停留时间
+      if (questionStartTime) {
+        const timeSpent = Date.now() - questionStartTime;
+        timeRecords.push({
+          questionId: questionsData.questions[currentQuestionIndex].id,
+          timeSpent: timeSpent
+        });
+      }
+      
+      // 计算结果
+      const resultType = calculateResult(answers);
+      const result = resultsData.results[resultType];
+      
+      // 计算偏好分数 (用于 AI 对话个性化)
+      const scoreMap = { A: 0, B: 0, C: 0 };
+      answers.forEach(a => scoreMap[a.tag] += 1);
+      const total = answers.length;
+      
+      const preferenceScores = {
+        // A: 主动探索型 → 高主动度, 高控制
+        // B: 情感深潜型 → 高情感依赖, 高安全感需求  
+        // C: 安静观察型 → 低主动度, 中等安全感
+        initiative: (scoreMap.A / total) * 0.8 + 0.2,
+        control: (scoreMap.A / total) * 0.7 + 0.15,
+        safety: (scoreMap.B / total) * 0.7 + (scoreMap.C / total) * 0.5 + 0.2,
+        emotional: (scoreMap.B / total) * 0.8 + 0.2
+      };
+
+      // 保存结果到本地存储
+      const explorationData = {
+        answers: answers,
+        resultType: resultType,
+        type: result.type, // 结果类型名称 (如 "情感深潜型")
+        scores: preferenceScores, // 偏好分数向量
+        timeRecords: timeRecords,
+        timestamp: Date.now()
+      };
+      localStorage.setItem('px_exploration_result', JSON.stringify(explorationData));
+
+      // 🧬 写回：探索完成 → 偏好演化事件（completion）
+      if (typeof PXEvolution !== 'undefined' && typeof EVENT_TYPES !== 'undefined') {
+        PXEvolution.recordEvent(EVENT_TYPES.COMPLETION, {
+          source: 'exploration',
+          completion_rate: 1.0,
+          result_type: resultType,
+          time_records: timeRecords.slice(0, 10)
+        });
+      }
+      
+      // 显示个性化提示
+      if (typeof PX !== 'undefined') {
+        PX.Toast.success('探索完成！结果已用于个性化你的体验');
+      }
+      
+      // 隐藏问题区域
+      document.getElementById('questionSection').style.display = 'none';
+      
+      // 显示结果
+      document.getElementById('resultTitle').textContent = result.title;
+      document.getElementById('resultType').textContent = result.type;
+      document.getElementById('resultCoreText').textContent = result.coreText;
+      document.getElementById('resultGuidance').textContent = result.guidance;
+      document.getElementById('resultSection').classList.add('show');
+    }
+    
+    // 继续探索
+    function continueExploration() {
+      // 跳转到主应用
+      window.location.href = './app.html';
+    }
+
+    function goToChat() {
+      if (typeof PX !== 'undefined') {
+        PX.Toast.success('正在跳转到 AI 对话...');
+      }
+      setTimeout(() => {
+        window.location.href = './chat.html';
+      }, 500);
+    }
+
+    function goToInitConfig() {
+      window.location.href = './initial_config.html';
+    }
+    
+    // 页面加载时初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      // 初始配置检查：未配置则温和提示（可跳过）
+      const hasInit = !!localStorage.getItem('px_init_config');
+      const skipped = localStorage.getItem('px_init_skipped') === '1';
+      if (!hasInit && !skipped) {
+        const overlay = document.getElementById('initOverlay');
+        if (overlay) overlay.style.display = 'flex';
+      }
+
+      // 绑定按钮事件
+      const btnStart = document.getElementById('btnStartExploration');
+      if (btnStart) {
+        btnStart.addEventListener('click', startExploration);
+      }
+      
+      const btnNext = document.getElementById('btnNext');
+      if (btnNext) {
+        btnNext.addEventListener('click', nextQuestion);
+      }
+      
+      const btnContinue = document.getElementById('btnContinueExploration');
+      if (btnContinue) {
+        btnContinue.addEventListener('click', continueExploration);
+      }
+      
+      // 延迟检查登录状态，让页面先渲染
+      setTimeout(() => {
+        const cachedUser = localStorage.getItem('px_auth_user');
+        const cachedToken = localStorage.getItem('px_auth_token');
+        
+        // 暂时允许未登录用户也能体验（可以后续改为强制登录）
+        // if (!cachedUser || !cachedToken) {
+        //   if (confirm('您还未登录，是否前往登录页面？')) {
+        //     window.location.href = './auth.html';
+        //   }
+        // }
+      }, 100);
+    });
+
+    function goInitConfig() {
+      window.location.href = './initial_config.html';
+    }
+    function skipInitOnce() {
+      localStorage.setItem('px_init_skipped', '1');
+      const overlay = document.getElementById('initOverlay');
+      if (overlay) overlay.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
+

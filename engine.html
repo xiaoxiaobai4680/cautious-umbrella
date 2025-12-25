@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>偏好分析 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-deep: #0d0a14;
+      --panel: rgba(30, 24, 45, 0.8);
+      --panel-glow: rgba(124, 93, 255, 0.05);
+      --accent-purple: #7c5dff;
+      --accent-rose: #B56A7A;
+      --accent-cyan: #5dd5c8;
+      --accent-amber: #f0b429;
+      --safe-green: #6FA8A1;
+      --highlight-ivory: #F4F1ED;
+      --text-muted: rgba(244, 241, 237, 0.5);
+      --border-subtle: rgba(124, 93, 255, 0.15);
+      --border-active: rgba(124, 93, 255, 0.4);
+      
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    
+    /* 背景动效 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(124, 93, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(181, 106, 122, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(93, 213, 200, 0.03) 0%, transparent 40%);
+      z-index: 0;
+      animation: pulse 20s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    /* 网格背景 */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(124, 93, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 93, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+    }
+    
+    /* 导航 */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(13, 10, 20, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .nav-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--accent-purple);
+    }
+    
+    .nav-title .pulse {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent-cyan); }
+      50% { opacity: 0.5; box-shadow: none; }
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: var(--space-lg);
+    }
+    
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    
+    .nav-links a:hover {
+      color: var(--highlight-ivory);
+    }
+    
+    /* 主容器 */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 80px var(--space-xl) var(--space-2xl);
+    }
+    
+    /* 页面标题 */
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+      padding: var(--space-2xl) 0;
+    }
+    
+    .page-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+      background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .page-header .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* 模式切换 */
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: var(--space-xl);
+    }
+
+    .mode-btn {
+      padding: 10px 24px;
+      border-radius: 24px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(244, 241, 237, 0.05);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--border-active);
+      color: var(--highlight-ivory);
+    }
+
+    .mode-btn.active {
+      background: var(--accent-purple);
+      border-color: var(--accent-purple);
+      color: white;
+    }
+
+    /* 基础模式提示 */
+    .basic-mode-hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      max-width: 600px;
+      margin: 24px auto 0;
+      padding: 20px 24px;
+      background: rgba(124, 93, 255, 0.08);
+      border: 1px solid rgba(124, 93, 255, 0.2);
+      border-radius: 16px;
+      text-align: left;
+    }
+
+    .basic-mode-hint.hidden {
+      display: none;
+    }
+
+    .hint-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .hint-text strong {
+      color: var(--highlight-ivory);
+    }
+
+    .hint-text a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .hint-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* 基础模式下隐藏技术细节 */
+    body.basic-mode .advanced-only {
+      display: none !important;
+    }
+
+    body.basic-mode .module-card {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    body.basic-mode .module-card::after {
+      content: '切换到高级模式查看详情';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 10, 20, 0.8);
+      color: var(--text-muted);
+      font-size: 14px;
+      border-radius: inherit;
+    }
+
+    /* 基础模式简化视图 */
+    .basic-summary {
+      display: none;
+      max-width: 800px;
+      margin: 0 auto var(--space-2xl);
+    }
+
+    body.basic-mode .basic-summary {
+      display: block;
+    }
+
+    .summary-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .summary-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .summary-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .summary-btn {
+      padding: 12px 24px;
+      border-radius: 24px;
+      border: none;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .summary-btn.primary {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    .summary-btn.primary:hover {
+      background: #c47a8a;
+      transform: translateY(-1px);
+    }
+
+    .summary-btn.secondary {
+      background: rgba(244, 241, 237, 0.08);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .summary-btn.secondary:hover {
+      border-color: var(--border-active);
+      color: var(--highlight-ivory);
+    }
+    
+    /* 四大模块网格 */
+    .engine-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    }
+    
+    /* 模块面板 */
+    .module-panel {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .module-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--module-color, var(--accent-purple)), transparent);
+    }
+    
+    .module-panel:hover {
+      border-color: var(--border-active);
+      box-shadow: 0 8px 32px rgba(124, 93, 255, 0.1);
+    }
+    
+    .module-panel[data-module="projection"] { --module-color: var(--accent-purple); }
+    .module-panel[data-module="reaction"] { --module-color: var(--accent-rose); }
+    .module-panel[data-module="tension"] { --module-color: var(--accent-cyan); }
+    .module-panel[data-module="revelation"] { --module-color: var(--accent-amber); }
+    
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    
+    .module-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .module-title {
+      flex: 1;
+    }
+    
+    .module-title h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    
+    .module-title .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+    
+    .module-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: var(--space-lg);
+      line-height: 1.7;
+    }
+    
+    /* 公式显示 */
+    .formula-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      margin-bottom: var(--space-lg);
+      overflow-x: auto;
+    }
+    
+    .formula-box .var {
+      color: var(--accent-cyan);
+    }
+    
+    .formula-box .op {
+      color: var(--accent-rose);
+    }
+    
+    .formula-box .comment {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    
+    /* 参数滑块 */
+    .param-group {
+      margin-bottom: var(--space-lg);
+    }
+    
+    .param-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-xs);
+      font-size: 13px;
+    }
+    
+    .param-label span:first-child {
+      color: var(--text-muted);
+    }
+    
+    .param-value {
+      color: var(--accent-purple);
+      font-weight: 600;
+      font-family: "JetBrains Mono", monospace;
+    }
+    
+    .param-slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      appearance: none;
+      cursor: pointer;
+    }
+    
+    .param-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-purple);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(124, 93, 255, 0.4);
+    }
+    
+    /* 张力曲线可视化 */
+    .tension-chart {
+      height: 120px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .tension-curve {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 100%;
+    }
+    
+    .tension-curve svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .tension-curve path {
+      fill: none;
+      stroke: var(--accent-cyan);
+      stroke-width: 2;
+      filter: drop-shadow(0 0 8px var(--accent-cyan));
+    }
+    
+    .tension-curve .fill {
+      fill: url(#tensionGradient);
+      stroke: none;
+    }
+    
+    .tension-marker {
+      position: absolute;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px var(--accent-rose);
+      transition: left 0.3s ease, height 0.3s ease;
+    }
+    
+    .tension-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: var(--space-xs);
+    }
+    
+    /* 偏好向量雷达图 */
+    .radar-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: var(--space-lg) 0;
+    }
+    
+    .radar-chart {
+      width: 200px;
+      height: 200px;
+      position: relative;
+    }
+    
+    .radar-chart svg {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .radar-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 1;
+    }
+    
+    .radar-data {
+      fill: rgba(124, 93, 255, 0.2);
+      stroke: var(--accent-purple);
+      stroke-width: 2;
+      transition: all 0.5s ease;
+    }
+    
+    .radar-labels {
+      position: absolute;
+      inset: 0;
+    }
+    
+    .radar-label {
+      position: absolute;
+      font-size: 11px;
+      color: var(--text-muted);
+      transform: translate(-50%, -50%);
+    }
+    
+    /* 行为日志 */
+    .behavior-log {
+      max-height: 200px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+    }
+    
+    .log-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .log-item:last-child {
+      border-bottom: none;
+    }
+    
+    .log-type {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .log-type.hesitation { background: rgba(181, 106, 122, 0.3); color: var(--accent-rose); }
+    .log-type.initiative { background: rgba(93, 213, 200, 0.3); color: var(--accent-cyan); }
+    .log-type.withdrawal { background: rgba(240, 180, 41, 0.3); color: var(--accent-amber); }
+    
+    .log-time {
+      color: var(--text-muted);
+      font-family: "JetBrains Mono", monospace;
+    }
+    
+    /* 状态指示器 */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+    }
+    
+    .status-item {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-sm);
+      padding: var(--space-md);
+      text-align: center;
+    }
+    
+    .status-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: "JetBrains Mono", monospace;
+      margin-bottom: var(--space-xs);
+    }
+    
+    .status-value.high { color: var(--accent-cyan); }
+    .status-value.medium { color: var(--accent-amber); }
+    .status-value.low { color: var(--accent-rose); }
+    
+    .status-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    
+    /* 底部控制台 */
+    .console-panel {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      margin-top: var(--space-xl);
+    }
+    
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .console-title {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      font-family: inherit;
+    }
+    
+    .btn-primary {
+      background: var(--accent-purple);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #8a6fff;
+      box-shadow: 0 4px 16px rgba(124, 93, 255, 0.3);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--highlight-ivory);
+      border: 1px solid var(--border-subtle);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: var(--space-sm);
+    }
+    
+    /* 输出显示 */
+    .output-box {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .output-line {
+      margin-bottom: var(--space-xs);
+      line-height: 1.6;
+    }
+    
+    .output-line .timestamp {
+      color: var(--text-muted);
+    }
+    
+    .output-line .key {
+      color: var(--accent-cyan);
+    }
+    
+    .output-line .value {
+      color: var(--accent-amber);
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      z-index: 1000;
+      animation: toastIn 0.3s ease;
+    }
+    
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 响应式 */
+    @media (max-width: 1024px) {
+      .engine-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .container {
+        padding: 70px var(--space-lg) var(--space-xl);
+      }
+      
+      .page-header h1 {
+        font-size: 28px;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <!-- 导航 -->
+  <nav class="nav">
+    <div class="nav-title">
+      <span>⚡</span>
+      <span>📊 偏好分析</span>
+      <span class="pulse"></span>
+    </div>
+    <div class="nav-links">
+      <a href="./landing.html">首页</a>
+      <a href="./characters.html">角色工坊</a>
+      <a href="./fantasy_start.html">起始情境</a>
+      <a href="./app.html">主控台</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- 页面标题 -->
+    <header class="page-header">
+      <h1>偏好分析 · Preference Analytics</h1>
+      <p class="subtitle">
+        了解系统如何理解你的偏好，查看个性化报告和参数详情。<br>
+        这些数据帮助 AI 更好地与你互动。
+      </p>
+      
+      <!-- 模式切换 -->
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="switchMode('basic')">🌙 基础模式</button>
+        <button class="mode-btn" onclick="switchMode('advanced')">⚙️ 高级模式</button>
+      </div>
+      
+      <!-- 基础模式说明 -->
+      <div class="basic-mode-hint" id="basicModeHint">
+        <div class="hint-icon">💡</div>
+        <div class="hint-text">
+          <strong>基础模式</strong>：这个页面展示了系统如何理解和响应你的偏好。<br>
+          如果你只是想体验，不需要了解这些技术细节——<a href="./chat.html">直接开始对话</a> 就好。
+        </div>
+      </div>
+    </header>
+
+    <!-- 基础模式简化视图 -->
+    <div class="basic-summary">
+      <div class="summary-card">
+        <div class="summary-title">🪞 什么是偏好分析？</div>
+        <div class="summary-desc">
+          偏好分析是 Mirror Desire 的核心系统。它帮助系统理解你：
+          <ul style="margin: 12px 0 0 20px;">
+            <li>理解你选择时的犹豫、主动和停留</li>
+            <li>根据你的偏好调整角色的反应方式</li>
+            <li>在合适的时机提升或降低情境张力</li>
+            <li>悄悄记录你可能自己都没意识到的倾向</li>
+          </ul>
+        </div>
+        <div class="summary-desc" style="background: rgba(93, 213, 200, 0.1); padding: 12px 16px; border-radius: 12px; margin-top: 12px;">
+          💡 <strong>简单来说</strong>：引擎让 AI 角色能够"读懂"你，而不只是按剧本演出。
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-title">🎯 你需要做什么？</div>
+        <div class="summary-desc">
+          <strong>作为普通用户，你不需要手动配置引擎。</strong><br><br>
+          系统会自动根据你的探索和对话调整参数。<br>
+          如果你对技术细节感兴趣，可以切换到"高级模式"查看和调整各项参数。
+        </div>
+        <div class="summary-actions">
+          <a href="./chat.html" class="summary-btn primary">💬 开始 AI 对话</a>
+          <button class="summary-btn secondary" onclick="switchMode('advanced')">⚙️ 查看高级设置</button>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-title">📊 你的当前偏好概览</div>
+        <div class="summary-desc" id="basicPreferenceOverview">
+          正在加载你的偏好数据...
+        </div>
+      </div>
+    </div>
+
+    <!-- 四大模块 (高级模式) -->
+    <div class="engine-grid advanced-only">
+      <!-- 模块1: 投射承载 -->
+      <div class="module-panel" data-module="projection">
+        <div class="module-header">
+          <div class="module-icon">🪞</div>
+          <div class="module-title">
+            <h2>投射承载 Projection Binding</h2>
+            <span class="tag">核心机制</span>
+          </div>
+        </div>
+        <p class="module-desc">
+          角色不是"他是谁"，而是承载用户<strong>尚未明说的期待</strong>与<strong>回避直接表达的部分</strong>。
+        </p>
+        
+        <div class="formula-box">
+          <span class="var">角色</span> <span class="op">=</span> {<br>
+          &nbsp;&nbsp;<span class="comment">// 固定外显设定（低权重）</span><br>
+          &nbsp;&nbsp;<span class="var">explicit_traits</span> <span class="op">×</span> <span class="var" id="explicitWeight">0.3</span><br>
+          &nbsp;&nbsp;<span class="comment">// 用户选择路径的隐性偏好（高权重）</span><br>
+          &nbsp;&nbsp;<span class="op">+</span> <span class="var">implicit_preferences</span> <span class="op">×</span> <span class="var" id="implicitWeight">0.7</span><br>
+          }
+        </div>
+        
+        <div class="param-group">
+          <div class="param-label">
+            <span>显性设定权重</span>
+            <span class="param-value" id="explicitDisplay">0.3</span>
+          </div>
+          <input type="range" class="param-slider" id="sliderExplicit" min="0" max="1" step="0.1" value="0.3" 
+                 oninput="updateProjection()" />
+        </div>
+        
+        <div class="param-group">
+          <div class="param-label">
+            <span>隐性偏好权重</span>
+            <span class="param-value" id="implicitDisplay">0.7</span>
+          </div>
+          <input type="range" class="param-slider" id="sliderImplicit" min="0" max="1" step="0.1" value="0.7"
+                 oninput="updateProjection()" />
+        </div>
+      </div>
+
+      <!-- 模块2: 行为反应 -->
+      <div class="module-panel" data-module="reaction">
+        <div class="module-header">
+          <div class="module-icon">🔄</div>
+          <div class="module-title">
+            <h2>行为反应 Reactive Response</h2>
+            <span class="tag">动态响应</span>
+          </div>
+        </div>
+        <p class="module-desc">
+          角色不按剧本走，而是对用户的<strong>停顿、回退、犹豫、主动、试探、越界</strong>产生反应。<br>
+          同一句话，在不同用户手里，会得到完全不同的角色反应。
+        </p>
+        
+        <div class="behavior-log" id="behaviorLog">
+          <div class="log-item">
+            <span class="log-type hesitation">犹豫</span>
+            <span>用户在选项前停留 8.2s</span>
+            <span class="log-time">→ soften</span>
+          </div>
+          <div class="log-item">
+            <span class="log-type initiative">主动</span>
+            <span>用户选择"靠近"</span>
+            <span class="log-time">→ match</span>
+          </div>
+          <div class="log-item">
+            <span class="log-type withdrawal">回退</span>
+            <span>用户点击返回</span>
+            <span class="log-time">→ pause</span>
+          </div>
+        </div>
+        
+        <div class="status-grid" style="margin-top: var(--space-lg);">
+          <div class="status-item">
+            <div class="status-value high" id="hesitationCount">3</div>
+            <div class="status-label">犹豫次数</div>
+          </div>
+          <div class="status-item">
+            <div class="status-value medium" id="initiativeCount">5</div>
+            <div class="status-label">主动行为</div>
+          </div>
+          <div class="status-item">
+            <div class="status-value low" id="withdrawalCount">1</div>
+            <div class="status-label">回退次数</div>
+          </div>
+          <div class="status-item">
+            <div class="status-value" id="avgDwell">6.4s</div>
+            <div class="status-label">平均停留</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模块3: 张力管理 -->
+      <div class="module-panel" data-module="tension">
+        <div class="module-header">
+          <div class="module-icon">📈</div>
+          <div class="module-title">
+            <h2>张力管理 Tension Regulator</h2>
+            <span class="tag">节奏控制</span>
+          </div>
+        </div>
+        <p class="module-desc">
+          引擎持续做一件事：<strong>不让满足发生得太快</strong>。<br>
+          过快 → 欲望坍塌 | 过慢 → 用户退出<br>
+          角色是<strong>张力调节器</strong>，不是满足器。
+        </p>
+        
+        <div class="tension-chart">
+          <div class="tension-curve">
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="tensionGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" style="stop-color:rgba(93,213,200,0.3)"/>
+                  <stop offset="100%" style="stop-color:rgba(93,213,200,0)"/>
+                </linearGradient>
+              </defs>
+              <path class="fill" id="tensionFill" />
+              <path id="tensionPath" />
+            </svg>
+          </div>
+          <div class="tension-marker" id="tensionMarker" style="left: 30%; height: 45%;"></div>
+        </div>
+        <div class="tension-labels">
+          <span>开始</span>
+          <span>构建</span>
+          <span>峰值</span>
+          <span>释放</span>
+        </div>
+        
+        <div class="param-group" style="margin-top: var(--space-lg);">
+          <div class="param-label">
+            <span>当前张力值</span>
+            <span class="param-value" id="tensionValue">0.45</span>
+          </div>
+          <input type="range" class="param-slider" id="sliderTension" min="0" max="1" step="0.01" value="0.45"
+                 oninput="updateTension()" />
+        </div>
+        
+        <div class="param-group">
+          <div class="param-label">
+            <span>峰值延迟系数</span>
+            <span class="param-value" id="peakDelayValue">0.7</span>
+          </div>
+          <input type="range" class="param-slider" id="sliderPeakDelay" min="0" max="1" step="0.1" value="0.7"
+                 oninput="updatePeakDelay()" />
+        </div>
+      </div>
+
+      <!-- 模块4: 偏好显影 -->
+      <div class="module-panel" data-module="revelation">
+        <div class="module-header">
+          <div class="module-icon">🔮</div>
+          <div class="module-title">
+            <h2>偏好显影 Preference Revelation</h2>
+            <span class="tag">深层分析</span>
+          </div>
+        </div>
+        <p class="module-desc">
+          每一个角色都在悄悄回答：「你希望别人怎样对你？」<br>
+          角色的反应路径被记录为：<strong>偏好向量、控制倾向、安全阈值、依附模式</strong>。
+        </p>
+        
+        <div class="radar-container">
+          <div class="radar-chart">
+            <svg viewBox="0 0 200 200">
+              <!-- 背景网格 -->
+              <polygon class="radar-bg" points="100,20 180,100 100,180 20,100" />
+              <polygon class="radar-bg" points="100,40 160,100 100,160 40,100" />
+              <polygon class="radar-bg" points="100,60 140,100 100,140 60,100" />
+              <polygon class="radar-bg" points="100,80 120,100 100,120 80,100" />
+              <!-- 数据 -->
+              <polygon class="radar-data" id="radarData" points="100,35 165,100 100,155 45,100" />
+            </svg>
+            <div class="radar-labels">
+              <span class="radar-label" style="top: 5%; left: 50%;">控制欲</span>
+              <span class="radar-label" style="top: 50%; left: 95%;">主动性</span>
+              <span class="radar-label" style="top: 95%; left: 50%;">依附度</span>
+              <span class="radar-label" style="top: 50%; left: 5%;">安全感</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-value" id="controlValue">0.65</div>
+            <div class="status-label">控制 / 被控制</div>
+          </div>
+          <div class="status-item">
+            <div class="status-value" id="initiativeValue">0.72</div>
+            <div class="status-label">主动倾向</div>
+          </div>
+          <div class="status-item">
+            <div class="status-value" id="safetyValue">0.58</div>
+            <div class="status-label">安全阈值</div>
+          </div>
+          <div class="status-item">
+            <div class="status-value" id="attachmentValue">0.81</div>
+            <div class="status-label">情感依附</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 控制台 -->
+    <div class="console-panel">
+      <div class="console-header">
+        <div class="console-title">
+          <span>📊</span>
+          <span>引擎输出</span>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="clearOutput()">清空</button>
+          <button class="btn btn-secondary" onclick="exportData()">导出数据</button>
+          <button class="btn btn-secondary" onclick="simulateBehavior()">单次行为</button>
+          <button class="btn btn-primary" onclick="runFullSimulation()" id="btnFullSim">🎬 模拟完整路径</button>
+        </div>
+      </div>
+      
+      <div class="output-box" id="outputBox">
+        <div class="output-line">
+          <span class="timestamp">[引擎初始化]</span> 
+          幻想引擎已就绪，等待用户交互数据...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // 模式切换
+    // ============================================
+    let currentMode = 'basic';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      
+      // 更新按钮状态
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(mode === 'basic' ? '基础' : '高级'));
+      });
+      
+      // 切换 body class
+      document.body.classList.toggle('basic-mode', mode === 'basic');
+      
+      // 更新提示显示
+      const hint = document.getElementById('basicModeHint');
+      if (hint) {
+        hint.classList.toggle('hidden', mode === 'advanced');
+      }
+      
+      // 基础模式下加载偏好概览
+      if (mode === 'basic') {
+        loadBasicPreferenceOverview();
+      }
+    }
+
+    function loadBasicPreferenceOverview() {
+      const container = document.getElementById('basicPreferenceOverview');
+      const exploration = localStorage.getItem('px_exploration_result');
+      const config = localStorage.getItem('px_init_config');
+      
+      if (!exploration && !config) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 20px; background: rgba(201, 162, 77, 0.1); border-radius: 12px;">
+            <div style="font-size: 32px; margin-bottom: 12px;">🔮</div>
+            <div style="color: var(--accent-amber);">尚未完成偏好探索</div>
+            <div style="font-size: 13px; margin-top: 8px; opacity: 0.7;">完成探索后，这里会显示你的偏好概览</div>
+            <a href="./exploration.html" style="display: inline-block; margin-top: 16px; padding: 10px 20px; background: var(--accent-rose); color: white; border-radius: 20px; text-decoration: none;">开始探索</a>
+          </div>
+        `;
+        return;
+      }
+      
+      // 构建偏好概览
+      const prefs = engineState.preference;
+      container.innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+          <div style="background: rgba(244, 241, 237, 0.05); padding: 16px; border-radius: 12px;">
+            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">控制偏好</div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; width: ${prefs.control * 100}%; background: var(--accent-purple); border-radius: 4px;"></div>
+              </div>
+              <span style="font-size: 14px; font-weight: 500;">${Math.round(prefs.control * 100)}%</span>
+            </div>
+          </div>
+          <div style="background: rgba(244, 241, 237, 0.05); padding: 16px; border-radius: 12px;">
+            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">主动度</div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; width: ${prefs.initiative * 100}%; background: var(--accent-cyan); border-radius: 4px;"></div>
+              </div>
+              <span style="font-size: 14px; font-weight: 500;">${Math.round(prefs.initiative * 100)}%</span>
+            </div>
+          </div>
+          <div style="background: rgba(244, 241, 237, 0.05); padding: 16px; border-radius: 12px;">
+            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">安全感需求</div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; width: ${prefs.safety * 100}%; background: var(--safe-green); border-radius: 4px;"></div>
+              </div>
+              <span style="font-size: 14px; font-weight: 500;">${Math.round(prefs.safety * 100)}%</span>
+            </div>
+          </div>
+          <div style="background: rgba(244, 241, 237, 0.05); padding: 16px; border-radius: 12px;">
+            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">依恋倾向</div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; width: ${prefs.attachment * 100}%; background: var(--accent-rose); border-radius: 4px;"></div>
+              </div>
+              <span style="font-size: 14px; font-weight: 500;">${Math.round(prefs.attachment * 100)}%</span>
+            </div>
+          </div>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 16px; text-align: center;">
+          这些数值会随着你的探索和对话自动调整
+        </p>
+      `;
+    }
+
+    // 初始化时设为基础模式
+    document.addEventListener('DOMContentLoaded', () => {
+      switchMode('basic');
+    });
+
+    // ============================================
+    // 引擎状态
+    // ============================================
+    const engineState = {
+      projection: {
+        explicitWeight: 0.3,
+        implicitWeight: 0.7
+      },
+      tension: {
+        current: 0.45,
+        peakDelay: 0.7,
+        phase: 'build' // start, build, peak, release
+      },
+      behavior: {
+        hesitation: 3,
+        initiative: 5,
+        withdrawal: 1,
+        avgDwell: 6.4
+      },
+      preference: {
+        control: 0.65,
+        initiative: 0.72,
+        safety: 0.58,
+        attachment: 0.81
+      }
+    };
+
+    // ============================================
+    // 投射承载更新
+    // ============================================
+    function updateProjection() {
+      const explicit = parseFloat(document.getElementById('sliderExplicit').value);
+      const implicit = parseFloat(document.getElementById('sliderImplicit').value);
+      
+      // 自动平衡（可选）
+      // const total = explicit + implicit;
+      // if (total > 1) {
+      //   // 归一化
+      // }
+      
+      engineState.projection.explicitWeight = explicit;
+      engineState.projection.implicitWeight = implicit;
+      
+      document.getElementById('explicitDisplay').textContent = explicit.toFixed(1);
+      document.getElementById('implicitDisplay').textContent = implicit.toFixed(1);
+      document.getElementById('explicitWeight').textContent = explicit.toFixed(1);
+      document.getElementById('implicitWeight').textContent = implicit.toFixed(1);
+      
+      logOutput('projection', `权重更新: explicit=${explicit}, implicit=${implicit}`);
+    }
+
+    // ============================================
+    // 张力管理更新
+    // ============================================
+    function updateTension() {
+      const tension = parseFloat(document.getElementById('sliderTension').value);
+      engineState.tension.current = tension;
+      
+      document.getElementById('tensionValue').textContent = tension.toFixed(2);
+      
+      // 更新标记位置
+      const marker = document.getElementById('tensionMarker');
+      marker.style.left = `${tension * 100}%`;
+      marker.style.height = `${getTensionHeight(tension)}%`;
+      
+      // 更新曲线
+      updateTensionCurve();
+      
+      logOutput('tension', `张力值: ${tension.toFixed(2)}, 阶段: ${engineState.tension.phase}`);
+    }
+
+    function updatePeakDelay() {
+      const delay = parseFloat(document.getElementById('sliderPeakDelay').value);
+      engineState.tension.peakDelay = delay;
+      document.getElementById('peakDelayValue').textContent = delay.toFixed(1);
+      updateTensionCurve();
+    }
+
+    function getTensionHeight(t) {
+      // 基于峰值延迟计算曲线高度
+      const delay = engineState.tension.peakDelay;
+      const peakPoint = 0.3 + delay * 0.4; // 峰值位置 0.3-0.7
+      
+      if (t < peakPoint) {
+        // 上升阶段
+        return (t / peakPoint) * 80;
+      } else {
+        // 下降阶段（部分释放）
+        const decay = (t - peakPoint) / (1 - peakPoint);
+        return 80 - decay * 30;
+      }
+    }
+
+    function updateTensionCurve() {
+      const path = document.getElementById('tensionPath');
+      const fill = document.getElementById('tensionFill');
+      
+      let d = 'M0,120 ';
+      let points = [];
+      
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const h = getTensionHeight(t);
+        const x = t * 400;
+        const y = 120 - (h / 100 * 120);
+        points.push(`${x},${y}`);
+      }
+      
+      d += 'L' + points.join(' L');
+      path.setAttribute('d', d);
+      
+      // 填充路径
+      fill.setAttribute('d', d + ' L400,120 L0,120 Z');
+    }
+
+    // ============================================
+    // 偏好雷达图更新
+    // ============================================
+    function updateRadar() {
+      const { control, initiative, safety, attachment } = engineState.preference;
+      
+      // 计算雷达图顶点
+      const cx = 100, cy = 100, r = 80;
+      const points = [
+        `${cx},${cy - r * control}`, // 上 - 控制
+        `${cx + r * initiative},${cy}`, // 右 - 主动
+        `${cx},${cy + r * attachment}`, // 下 - 依附
+        `${cx - r * safety},${cy}` // 左 - 安全
+      ];
+      
+      document.getElementById('radarData').setAttribute('points', points.join(' '));
+      
+      // 更新数值显示
+      document.getElementById('controlValue').textContent = control.toFixed(2);
+      document.getElementById('initiativeValue').textContent = initiative.toFixed(2);
+      document.getElementById('safetyValue').textContent = safety.toFixed(2);
+      document.getElementById('attachmentValue').textContent = attachment.toFixed(2);
+    }
+
+    // ============================================
+    // 行为模拟
+    // ============================================
+    function simulateBehavior() {
+      const behaviors = ['hesitation', 'initiative', 'withdrawal'];
+      const type = behaviors[Math.floor(Math.random() * behaviors.length)];
+      
+      const responses = {
+        hesitation: ['soften', 'wait', 'reassure'],
+        initiative: ['match', 'resist', 'escalate'],
+        withdrawal: ['pause', 'mirror', 'invite_back']
+      };
+      
+      const response = responses[type][Math.floor(Math.random() * 3)];
+      const duration = (Math.random() * 10 + 2).toFixed(1);
+      
+      // 更新状态
+      engineState.behavior[type === 'hesitation' ? 'hesitation' : 
+                          type === 'initiative' ? 'initiative' : 'withdrawal']++;
+      
+      // 更新偏好向量
+      if (type === 'initiative') {
+        engineState.preference.initiative = Math.min(1, engineState.preference.initiative + 0.05);
+        engineState.preference.control = Math.min(1, engineState.preference.control + 0.03);
+      } else if (type === 'withdrawal') {
+        engineState.preference.safety = Math.min(1, engineState.preference.safety + 0.05);
+        engineState.preference.attachment = Math.max(0, engineState.preference.attachment - 0.02);
+      } else {
+        engineState.preference.attachment = Math.min(1, engineState.preference.attachment + 0.03);
+      }
+      
+      // 更新张力
+      if (type === 'initiative') {
+        engineState.tension.current = Math.min(1, engineState.tension.current + 0.08);
+      } else if (type === 'withdrawal') {
+        engineState.tension.current = Math.max(0, engineState.tension.current - 0.1);
+      }
+      
+      // 添加日志
+      const log = document.getElementById('behaviorLog');
+      const item = document.createElement('div');
+      item.className = 'log-item';
+      item.innerHTML = `
+        <span class="log-type ${type}">${type === 'hesitation' ? '犹豫' : type === 'initiative' ? '主动' : '回退'}</span>
+        <span>用户行为 (${duration}s)</span>
+        <span class="log-time">→ ${response}</span>
+      `;
+      log.insertBefore(item, log.firstChild);
+      
+      // 更新显示
+      document.getElementById('hesitationCount').textContent = engineState.behavior.hesitation;
+      document.getElementById('initiativeCount').textContent = engineState.behavior.initiative;
+      document.getElementById('withdrawalCount').textContent = engineState.behavior.withdrawal;
+      
+      document.getElementById('sliderTension').value = engineState.tension.current;
+      updateTension();
+      updateRadar();
+      
+      logOutput('behavior', `${type} detected → response: ${response}, duration: ${duration}s`);
+    }
+
+    // ============================================
+    // 输出日志
+    // ============================================
+    function logOutput(module, message) {
+      const box = document.getElementById('outputBox');
+      const line = document.createElement('div');
+      line.className = 'output-line';
+      
+      const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      line.innerHTML = `
+        <span class="timestamp">[${time}]</span>
+        <span class="key">[${module}]</span>
+        <span class="value">${message}</span>
+      `;
+      
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearOutput() {
+      document.getElementById('outputBox').innerHTML = `
+        <div class="output-line">
+          <span class="timestamp">[清空]</span> 
+          输出已清空，等待新的交互数据...
+        </div>
+      `;
+    }
+
+    function exportData() {
+      const data = {
+        timestamp: new Date().toISOString(),
+        engine_state: engineState,
+        export_type: 'fantasy_engine_snapshot'
+      };
+      
+      const json = JSON.stringify(data, null, 2);
+      
+      // 复制到剪贴板
+      navigator.clipboard.writeText(json).then(() => {
+        toast('引擎数据已复制到剪贴板');
+      }).catch(() => {
+        console.log(json);
+        toast('请在控制台查看导出数据');
+      });
+      
+      logOutput('export', `数据快照已导出: ${Object.keys(engineState).length} 个模块`);
+    }
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // ============================================
+    // 完整用户路径模拟
+    // ============================================
+    const userJourney = [
+      { phase: '进入系统', event: 'init', delay: 500 },
+      { phase: '初始配置', event: 'config_start', delay: 800 },
+      { phase: '选择驱动核心', event: 'drive_select', data: { emotional: 0.4, imaginal: 0.3, somatic: 0.2, power: 0.1 }, delay: 1200 },
+      { phase: '情境01展示', event: 'scenario_show', data: { id: 'START_01', title: '被注意到的那一刻' }, delay: 1000 },
+      { phase: '用户停顿', event: 'hesitation', data: { duration: 5.2 }, delay: 800 },
+      { phase: '用户选择', event: 'choice', data: { choice: 'approach', label: '让这种注意继续靠近' }, delay: 600 },
+      { phase: '角色反应', event: 'reaction', data: { type: 'soften', message: '角色温柔地回应...' }, delay: 1000 },
+      { phase: '情境02展示', event: 'scenario_show', data: { id: 'START_02', title: '边界被轻轻触碰' }, delay: 1000 },
+      { phase: '用户犹豫', event: 'hesitation', data: { duration: 8.7 }, delay: 1200 },
+      { phase: '用户回退', event: 'withdrawal', data: { from: 'choice_panel' }, delay: 800 },
+      { phase: '角色暂停', event: 'reaction', data: { type: 'pause', message: '角色静静等待...' }, delay: 1000 },
+      { phase: '用户再次选择', event: 'choice', data: { choice: 'hold', label: '现在到这里就好' }, delay: 600 },
+      { phase: '张力调节', event: 'tension_adjust', data: { delta: -0.15, reason: '用户设立边界' }, delay: 800 },
+      { phase: '情境03展示', event: 'scenario_show', data: { id: 'START_03', title: '被引导，还是自己走？' }, delay: 1000 },
+      { phase: '快速选择', event: 'initiative', data: { duration: 2.1 }, delay: 600 },
+      { phase: '用户选择', event: 'choice', data: { choice: 'guided', label: '把节奏交给引导者' }, delay: 500 },
+      { phase: '偏好显影', event: 'preference_reveal', data: { control: 0.35, initiative: 0.42, safety: 0.78, attachment: 0.85 }, delay: 1200 },
+      { phase: '角色匹配', event: 'reaction', data: { type: 'match', message: '角色温和地引导...' }, delay: 1000 },
+      { phase: '张力构建', event: 'tension_adjust', data: { delta: 0.25, reason: '信任建立' }, delay: 800 },
+      { phase: '深度互动', event: 'initiative', data: { duration: 1.8 }, delay: 600 },
+      { phase: '情感连接', event: 'choice', data: { choice: 'connect', label: '表达内心感受' }, delay: 500 },
+      { phase: '张力峰值', event: 'tension_peak', data: { value: 0.82 }, delay: 1000 },
+      { phase: '部分释放', event: 'tension_release', data: { policy: 'partial', value: 0.65 }, delay: 1200 },
+      { phase: '路径完成', event: 'complete', data: { totalTime: '4m 32s', choices: 5, hesitations: 2, withdrawals: 1 }, delay: 1000 }
+    ];
+
+    let simulating = false;
+    let simIndex = 0;
+
+    async function runFullSimulation() {
+      if (simulating) {
+        simulating = false;
+        document.getElementById('btnFullSim').textContent = '🎬 模拟完整路径';
+        logOutput('sim', '⏹ 模拟已中断');
+        return;
+      }
+      
+      // 重置状态
+      engineState.behavior = { hesitation: 0, initiative: 0, withdrawal: 0, avgDwell: 0 };
+      engineState.tension.current = 0.1;
+      engineState.preference = { control: 0.5, initiative: 0.5, safety: 0.5, attachment: 0.5 };
+      
+      document.getElementById('hesitationCount').textContent = '0';
+      document.getElementById('initiativeCount').textContent = '0';
+      document.getElementById('withdrawalCount').textContent = '0';
+      document.getElementById('sliderTension').value = 0.1;
+      updateTension();
+      updateRadar();
+      
+      clearOutput();
+      simulating = true;
+      simIndex = 0;
+      document.getElementById('btnFullSim').textContent = '⏹ 停止模拟';
+      
+      logOutput('sim', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      logOutput('sim', '🎬 开始模拟完整用户路径...');
+      logOutput('sim', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      for (const step of userJourney) {
+        if (!simulating) break;
+        
+        await new Promise(r => setTimeout(r, step.delay));
+        if (!simulating) break;
+        
+        processSimStep(step);
+        simIndex++;
+      }
+      
+      if (simulating) {
+        logOutput('sim', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        logOutput('sim', '✅ 用户路径模拟完成');
+        generateFinalReport();
+      }
+      
+      simulating = false;
+      document.getElementById('btnFullSim').textContent = '🎬 模拟完整路径';
+    }
+
+    function processSimStep(step) {
+      const { phase, event, data } = step;
+      
+      switch (event) {
+        case 'init':
+          logOutput('system', `🚀 ${phase}`);
+          break;
+          
+        case 'config_start':
+          logOutput('config', `⚙️ ${phase} - 用户开始配置初始参数`);
+          break;
+          
+        case 'drive_select':
+          logOutput('config', `🎯 驱动核心选择: emotional=${data.emotional}, imaginal=${data.imaginal}`);
+          engineState.projection.implicitWeight = 0.5;
+          updateProjection();
+          break;
+          
+        case 'scenario_show':
+          logOutput('scenario', `📖 ${phase}: 「${data.title}」`);
+          break;
+          
+        case 'hesitation':
+          engineState.behavior.hesitation++;
+          document.getElementById('hesitationCount').textContent = engineState.behavior.hesitation;
+          logOutput('behavior', `⏸️ 用户犹豫 ${data.duration}s → 触发 soften 响应`);
+          addBehaviorLog('hesitation', `停留 ${data.duration}s`, 'soften');
+          engineState.preference.safety += 0.05;
+          engineState.preference.attachment += 0.03;
+          updateRadar();
+          break;
+          
+        case 'withdrawal':
+          engineState.behavior.withdrawal++;
+          document.getElementById('withdrawalCount').textContent = engineState.behavior.withdrawal;
+          logOutput('behavior', `⬅️ 用户回退 (${data.from}) → 触发 pause 响应`);
+          addBehaviorLog('withdrawal', `从 ${data.from} 回退`, 'pause');
+          engineState.preference.safety += 0.1;
+          engineState.tension.current = Math.max(0, engineState.tension.current - 0.1);
+          document.getElementById('sliderTension').value = engineState.tension.current;
+          updateTension();
+          updateRadar();
+          break;
+          
+        case 'initiative':
+          engineState.behavior.initiative++;
+          document.getElementById('initiativeCount').textContent = engineState.behavior.initiative;
+          logOutput('behavior', `⚡ 用户主动行为 (${data.duration}s) → 触发 match 响应`);
+          addBehaviorLog('initiative', `快速决策 ${data.duration}s`, 'match');
+          engineState.preference.initiative += 0.08;
+          engineState.preference.control += 0.05;
+          updateRadar();
+          break;
+          
+        case 'choice':
+          logOutput('choice', `✓ 用户选择: "${data.label}"`);
+          break;
+          
+        case 'reaction':
+          logOutput('reaction', `🤖 角色响应 [${data.type}]: ${data.message}`);
+          break;
+          
+        case 'tension_adjust':
+          const newTension = Math.max(0, Math.min(1, engineState.tension.current + data.delta));
+          engineState.tension.current = newTension;
+          document.getElementById('sliderTension').value = newTension;
+          updateTension();
+          const direction = data.delta > 0 ? '↑' : '↓';
+          logOutput('tension', `📈 张力调节 ${direction}${Math.abs(data.delta).toFixed(2)} → ${newTension.toFixed(2)} (${data.reason})`);
+          break;
+          
+        case 'tension_peak':
+          engineState.tension.current = data.value;
+          document.getElementById('sliderTension').value = data.value;
+          updateTension();
+          logOutput('tension', `🔥 张力达到峰值: ${data.value}`);
+          break;
+          
+        case 'tension_release':
+          engineState.tension.current = data.value;
+          document.getElementById('sliderTension').value = data.value;
+          updateTension();
+          logOutput('tension', `💨 张力释放 [${data.policy}] → ${data.value}`);
+          break;
+          
+        case 'preference_reveal':
+          engineState.preference = { ...data };
+          updateRadar();
+          logOutput('preference', `🔮 偏好显影: 控制=${data.control.toFixed(2)}, 主动=${data.initiative.toFixed(2)}, 安全=${data.safety.toFixed(2)}, 依附=${data.attachment.toFixed(2)}`);
+          break;
+          
+        case 'complete':
+          logOutput('complete', `🏁 路径完成: 总时长 ${data.totalTime}, 选择 ${data.choices} 次, 犹豫 ${data.hesitations} 次, 回退 ${data.withdrawals} 次`);
+          break;
+      }
+    }
+
+    function addBehaviorLog(type, desc, response) {
+      const log = document.getElementById('behaviorLog');
+      const item = document.createElement('div');
+      item.className = 'log-item';
+      item.innerHTML = `
+        <span class="log-type ${type}">${type === 'hesitation' ? '犹豫' : type === 'initiative' ? '主动' : '回退'}</span>
+        <span>${desc}</span>
+        <span class="log-time">→ ${response}</span>
+      `;
+      log.insertBefore(item, log.firstChild);
+      
+      // 保持最多 10 条
+      while (log.children.length > 10) {
+        log.removeChild(log.lastChild);
+      }
+    }
+
+    function generateFinalReport() {
+      logOutput('report', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      logOutput('report', '📊 用户画像分析报告');
+      logOutput('report', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      const p = engineState.preference;
+      
+      // 控制倾向分析
+      if (p.control < 0.4) {
+        logOutput('insight', '🔹 控制倾向: 偏向被引导，愿意将主动权交给他人');
+      } else if (p.control > 0.6) {
+        logOutput('insight', '🔹 控制倾向: 偏向主导，倾向于掌握节奏');
+      } else {
+        logOutput('insight', '🔹 控制倾向: 平衡型，在主动与被动间灵活切换');
+      }
+      
+      // 安全感分析
+      if (p.safety > 0.7) {
+        logOutput('insight', '🔹 安全需求: 高度敏感，需要更多确认和边界保护');
+      } else if (p.safety < 0.4) {
+        logOutput('insight', '🔹 安全需求: 较为开放，愿意探索未知');
+      } else {
+        logOutput('insight', '🔹 安全需求: 适度谨慎，在安全范围内探索');
+      }
+      
+      // 依附模式分析
+      if (p.attachment > 0.7) {
+        logOutput('insight', '🔹 情感依附: 强连接型，重视情感共鸣与陪伴感');
+      } else if (p.attachment < 0.4) {
+        logOutput('insight', '🔹 情感依附: 独立型，保持一定的心理距离');
+      } else {
+        logOutput('insight', '🔹 情感依附: 适度连接，平衡亲密与独立');
+      }
+      
+      // 推荐角色类型
+      logOutput('report', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      logOutput('recommend', '💡 推荐角色配置:');
+      
+      if (p.safety > 0.6 && p.attachment > 0.6) {
+        logOutput('recommend', '   → 温和引导者 (gentle_guide): calm + slow + high_consent');
+      } else if (p.control > 0.5 && p.initiative > 0.6) {
+        logOutput('recommend', '   → 挑战者 (challenger): assertive + adaptive + match_escalate');
+      } else {
+        logOutput('recommend', '   → 镜像者 (mirror): calm + distant + wait_mirror');
+      }
+      
+      logOutput('report', '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    }
+
+    // ============================================
+    // 初始化
+    // ============================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 初始化张力曲线
+      updateTensionCurve();
+      updateTension();
+      updateRadar();
+      
+      // 加载保存的引擎状态
+      const saved = localStorage.getItem('px_engine_state');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          Object.assign(engineState, data);
+          
+          // 恢复 UI
+          document.getElementById('sliderExplicit').value = engineState.projection.explicitWeight;
+          document.getElementById('sliderImplicit').value = engineState.projection.implicitWeight;
+          document.getElementById('sliderTension').value = engineState.tension.current;
+          document.getElementById('sliderPeakDelay').value = engineState.tension.peakDelay;
+          
+          updateProjection();
+          updateTension();
+          updatePeakDelay();
+          updateRadar();
+          
+          logOutput('init', '引擎状态已从本地恢复');
+        } catch (e) {}
+      }
+      
+      // 定期保存状态
+      setInterval(() => {
+        localStorage.setItem('px_engine_state', JSON.stringify(engineState));
+      }, 5000);
+      
+      logOutput('init', '幻想引擎初始化完成，4 个核心模块已就绪');
+    });
+  </script>
+</body>
+</html>
+

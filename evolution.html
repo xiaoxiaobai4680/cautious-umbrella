@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>偏好演化 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    body {
+      background: linear-gradient(135deg, #0d0a14 0%, #1a1528 50%, #0f0d18 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* 顶部导航 */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-brand-icon {
+      font-size: 24px;
+    }
+
+    .nav-brand-text {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: rgba(244, 241, 237, 0.05);
+    }
+
+    /* 页面标题 */
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #F4F1ED, #B56A7A);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* 主布局 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 卡片 */
+    .panel {
+      background: rgba(42, 34, 61, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    /* 偏好向量雷达图 */
+    .radar-container {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .radar-svg {
+      width: 300px;
+      height: 300px;
+    }
+
+    /* 张力仪表盘 */
+    .tension-gauge {
+      position: relative;
+      height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tension-arc {
+      width: 200px;
+      height: 100px;
+      position: relative;
+    }
+
+    .tension-value {
+      font-size: 36px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .tension-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tension-status {
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .tension-status.low { background: rgba(111, 168, 161, 0.2); color: var(--safe-green); }
+    .tension-status.moderate { background: rgba(201, 162, 77, 0.2); color: var(--accent-gold); }
+    .tension-status.high { background: rgba(181, 106, 122, 0.2); color: var(--accent-rose); }
+    .tension-status.critical { background: rgba(199, 80, 80, 0.2); color: #c75050; animation: pulse 1s infinite; }
+
+    /* 冲突矩阵 */
+    .conflict-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .conflict-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .conflict-name {
+      flex: 1;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .conflict-bar {
+      width: 100px;
+      height: 6px;
+      background: rgba(244, 241, 237, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .conflict-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-rose));
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .conflict-value {
+      width: 40px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 元属性 */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .meta-item {
+      text-align: center;
+      padding: 16px;
+      background: rgba(244, 241, 237, 0.03);
+      border-radius: 12px;
+    }
+
+    .meta-value {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 演化日志 */
+    .log-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    /* 漂移曲线 */
+    .drift-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .drift-controls select {
+      padding: 8px 10px;
+      background: rgba(244,241,237,0.06);
+      border: 1px solid rgba(244,241,237,0.12);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .drift-chart {
+      width: 100%;
+      height: 220px;
+      background: rgba(0,0,0,0.15);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-box {
+      width: 100%;
+      min-height: 220px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .version-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: rgba(244,241,237,0.04);
+      border: 1px solid rgba(244,241,237,0.08);
+      border-radius: 12px;
+    }
+
+    .version-row .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,241,237,0.12);
+      background: rgba(244,241,237,0.05);
+      color: var(--text-primary);
+    }
+
+    .log-item {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .log-rules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .log-rule {
+      font-size: 10px;
+      padding: 2px 6px;
+      background: rgba(181, 106, 122, 0.2);
+      border-radius: 4px;
+      color: var(--accent-rose);
+    }
+
+    .log-delta {
+      font-size: 11px;
+      color: var(--safe-green);
+      margin-top: 4px;
+    }
+
+    .log-delta.negative {
+      color: var(--accent-rose);
+    }
+
+    /* 快照列表 */
+    .snapshot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .snapshot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: rgba(244, 241, 237, 0.03);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .snapshot-item:hover {
+      background: rgba(244, 241, 237, 0.06);
+    }
+
+    .snapshot-name {
+      font-size: 14px;
+    }
+
+    .snapshot-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .snapshot-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .snapshot-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .snapshot-btn.restore {
+      background: var(--safe-green);
+      color: white;
+    }
+
+    /* 导出面板 */
+    .export-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .export-btn {
+      padding: 16px;
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .export-btn:hover {
+      background: rgba(244, 241, 237, 0.08);
+      border-color: var(--accent-rose);
+    }
+
+    .export-btn-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .export-btn-text {
+      font-size: 13px;
+    }
+
+    /* 统计 */
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent-rose);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 动画 */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 导航 -->
+    <nav class="nav">
+      <div class="nav-brand">
+        <span class="nav-brand-icon">🧬</span>
+        <span class="nav-brand-text">偏好演化系统</span>
+      </div>
+      <div class="nav-links">
+        <a href="./app.html" class="nav-link">🏠 返回应用</a>
+        <a href="./engine.html" class="nav-link">📊 偏好分析</a>
+        <a href="./chat.html" class="nav-link">💬 AI 对话</a>
+      </div>
+    </nav>
+
+    <!-- 页面标题 -->
+    <header class="page-header">
+      <h1 class="page-title">偏好动态演化</h1>
+      <p class="page-subtitle">
+        你的每一次选择、犹豫、中断，都在悄悄改变这里的数值<br>
+        这不是你的标签，而是你此刻的状态
+      </p>
+    </header>
+
+    <!-- 主内容 -->
+    <div class="main-grid">
+      <!-- 左侧主面板 -->
+      <div class="main-content">
+        <!-- 偏好向量 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🎯</span>
+              <span>偏好向量</span>
+            </div>
+            <span class="panel-badge" id="vectorVersion">v1.0.0</span>
+          </div>
+          
+          <div class="radar-container">
+            <svg class="radar-svg" id="radarChart" viewBox="0 0 300 300"></svg>
+          </div>
+          
+          <div class="stats-row">
+            <div class="stat-item">
+              <div class="stat-value" id="statEvents">0</div>
+              <div class="stat-label">行为事件</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="statEvolutions">0</div>
+              <div class="stat-label">演化次数</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="statSnapshots">0</div>
+              <div class="stat-label">人格快照</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 冲突矩阵 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>⚡</span>
+              <span>冲突矩阵</span>
+            </div>
+          </div>
+          
+          <div class="conflict-grid" id="conflictGrid">
+            <!-- 动态生成 -->
+          </div>
+          
+          <p style="font-size: 12px; color: var(--text-dim); margin-top: 16px;">
+            冲突不是坏事，它是张力的来源，也是你复杂性的证明
+          </p>
+        </div>
+
+        <!-- 漂移曲线 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>📈</span>
+              <span>偏好漂移曲线</span>
+            </div>
+            <span class="panel-badge" id="driftCountBadge">0点</span>
+          </div>
+
+          <div class="drift-controls">
+            <span style="font-size:12px;color:var(--text-muted);">观察维度</span>
+            <select id="driftMetric" onchange="renderDriftCurve()">
+              <option value="tension.current">tension.current</option>
+              <option value="base.control_desire">base.control_desire</option>
+              <option value="base.submission_desire">base.submission_desire</option>
+              <option value="base.intimacy_need">base.intimacy_need</option>
+              <option value="base.novelty_seeking">base.novelty_seeking</option>
+              <option value="base.risk_tolerance">base.risk_tolerance</option>
+              <option value="base.validation_hunger">base.validation_hunger</option>
+              <option value="meta.stability">meta.stability</option>
+              <option value="meta.plasticity">meta.plasticity</option>
+              <option value="meta.dependency_index">meta.dependency_index</option>
+              <option value="conflicts.control_vs_submission">conflicts.control_vs_submission</option>
+              <option value="conflicts.safety_vs_risk">conflicts.safety_vs_risk</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="clearDrift()">清空曲线</button>
+          </div>
+
+          <svg class="drift-chart" id="driftChart" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+          <p style="font-size: 12px; color: var(--text-dim); margin-top: 12px;">
+            漂移曲线来自“权重变化日志”的快照序列（每次规则命中都会产生一个点）
+          </p>
+        </div>
+
+        <!-- 规则映射表 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🧾</span>
+              <span>行为 → 偏好写回规则表（JSON）</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost btn-sm" onclick="copyRuleTable()">复制</button>
+              <button class="btn btn-ghost btn-sm" onclick="refreshRuleTable()">刷新</button>
+            </div>
+          </div>
+
+          <div class="version-row">
+            <span class="hint">当前人格规则版本：</span>
+            <select id="ruleVersionSelect" onchange="switchRuleVersion()" style="padding:8px 10px;border-radius:10px;background:rgba(244,241,237,0.06);border:1px solid rgba(244,241,237,0.12);color:var(--text-primary);">
+              <option value="v1">v1（探索期）</option>
+              <option value="v2">v2（诱导期）</option>
+              <option value="v3">v3（固化期）</option>
+            </select>
+            <span class="pill" id="activeRuleName">—</span>
+            <button class="btn btn-secondary btn-sm" onclick="saveRuleTableEdits()">保存为当前版本</button>
+          </div>
+
+          <textarea id="ruleTableBox" class="code-box"></textarea>
+          <p style="font-size: 12px; color: var(--text-dim); margin-top: 12px;">
+            这是系统的“黑箱核心”：事件触发条件 + effects（带置信度）共同定义权重如何演化
+          </p>
+        </div>
+
+        <!-- 张力 → AI 主动策略 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🎛️</span>
+              <span>张力 → AI 主动策略</span>
+            </div>
+            <span class="panel-badge" id="currentStrategyBadge">—</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+            当前策略由 <code>tension.current</code> 自动选取：延迟 / 反问 / 冷处理 / 轻度挑衅…
+          </div>
+          <textarea id="strategyTableBox" class="code-box" readonly></textarea>
+        </div>
+
+        <!-- 演化日志 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>📜</span>
+              <span>演化日志</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="clearLogs()">清空日志</button>
+          </div>
+          
+          <div class="log-list" id="logList">
+            <div class="empty-state">
+              <div class="empty-icon">📝</div>
+              <div>暂无演化记录</div>
+              <div style="font-size: 12px; margin-top: 8px;">开始探索或对话，系统会自动记录你的行为</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧边栏 -->
+      <div class="sidebar">
+        <!-- 张力仪表盘 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🔥</span>
+              <span>张力状态</span>
+            </div>
+          </div>
+          
+          <div class="tension-gauge">
+            <svg class="tension-arc" viewBox="0 0 200 100" id="tensionArc"></svg>
+            <div class="tension-value" id="tensionValue">0%</div>
+            <div class="tension-label">当前张力</div>
+            <div class="tension-status" id="tensionStatus">稳定</div>
+          </div>
+          
+          <div style="display: flex; justify-content: space-between; margin-top: 16px; font-size: 12px; color: var(--text-muted);">
+            <span>阈值: <span id="tensionThreshold">65%</span></span>
+            <span>衰减: <span id="tensionDecay">2%/min</span></span>
+          </div>
+        </div>
+
+        <!-- 元属性 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🧠</span>
+              <span>元属性</span>
+            </div>
+          </div>
+          
+          <div class="meta-grid">
+            <div class="meta-item">
+              <div class="meta-value" id="metaStability">50%</div>
+              <div class="meta-label">稳定性</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-value" id="metaPlasticity">50%</div>
+              <div class="meta-label">可塑性</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-value" id="metaDependency">0%</div>
+              <div class="meta-label">依赖指数</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-value" id="metaControl">50%</div>
+              <div class="meta-label">控制点</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 人格快照 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>📸</span>
+              <span>人格快照</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="createSnapshot()">创建快照</button>
+          </div>
+          
+          <div class="snapshot-list" id="snapshotList">
+            <div class="empty-state" style="padding: 20px;">
+              <div>暂无快照</div>
+              <div style="font-size: 12px;">保存当前状态以便回滚</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 导出 -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>📤</span>
+              <span>偏好迁移</span>
+            </div>
+          </div>
+          
+          <div class="export-options">
+            <div class="export-btn" onclick="exportPrompt()">
+              <div class="export-btn-icon">🤖</div>
+              <div class="export-btn-text">Bot Prompt</div>
+            </div>
+            <div class="export-btn" onclick="exportCharacter()">
+              <div class="export-btn-icon">🎭</div>
+              <div class="export-btn-text">角色卡</div>
+            </div>
+            <div class="export-btn" onclick="exportJSON()">
+              <div class="export-btn-icon">📄</div>
+              <div class="export-btn-text">完整 JSON</div>
+            </div>
+            <div class="export-btn" onclick="importJSON()">
+              <div class="export-btn-icon">📥</div>
+              <div class="export-btn-text">导入数据</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出模态框 -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="exportModalTitle">导出</h3>
+        <button class="modal-close" onclick="closeExportModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="exportContent" style="width: 100%; height: 300px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); padding: 12px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeExportModal()">关闭</button>
+        <button class="btn btn-primary" onclick="copyExport()">复制</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/global.js"></script>
+  <script src="./js/evolution.js"></script>
+  <script>
+    // ============================================
+    // 页面初始化
+    // ============================================
+    function init() {
+      updateUI();
+      renderRadarChart();
+      renderConflicts();
+      renderTensionGauge();
+      renderLogs();
+      renderSnapshots();
+      refreshRuleTable();
+      renderDriftCurve();
+      renderStrategyTable();
+      
+      // 监听演化事件
+      PXEvolution.onEvolution = (vector, deltas) => {
+        updateUI();
+        renderRadarChart();
+        renderConflicts();
+        renderTensionGauge();
+        renderLogs();
+        renderStrategyTable();
+        
+        // 显示变化提示
+        const changes = Object.entries(deltas)
+          .filter(([k, v]) => Math.abs(v) > 0.001)
+          .map(([k, v]) => `${k.split('.').pop()}: ${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
+          .join(', ');
+        
+        if (changes) {
+          PX.Toast.info(`偏好演化: ${changes}`);
+        }
+      };
+      
+      // 监听张力释放
+      PXEvolution.onTensionRelease = (vector) => {
+        PX.Toast.warning('🔥 张力释放触发！');
+        renderTensionGauge();
+        renderStrategyTable();
+      };
+    }
+
+    // ============================================
+    // UI 更新
+    // ============================================
+    function updateUI() {
+      const summary = PXEvolution.getSummary();
+      const vector = PXEvolution.vector;
+      
+      document.getElementById('vectorVersion').textContent = vector.version;
+      document.getElementById('statEvents').textContent = summary.event_count;
+      document.getElementById('statEvolutions').textContent = summary.evolution_count;
+      document.getElementById('statSnapshots').textContent = summary.version_count;
+      
+      // 元属性
+      document.getElementById('metaStability').textContent = (vector.meta.stability * 100).toFixed(0) + '%';
+      document.getElementById('metaPlasticity').textContent = (vector.meta.plasticity * 100).toFixed(0) + '%';
+      document.getElementById('metaDependency').textContent = (vector.meta.dependency_index * 100).toFixed(0) + '%';
+      document.getElementById('metaControl').textContent = (vector.meta.control_locus * 100).toFixed(0) + '%';
+    }
+
+    // ============================================
+    // 雷达图
+    // ============================================
+    function renderRadarChart() {
+      const svg = document.getElementById('radarChart');
+      const vector = PXEvolution.vector;
+      const base = vector.base;
+      
+      const traits = [
+        { key: 'control_desire', label: '控制' },
+        { key: 'submission_desire', label: '服从' },
+        { key: 'intimacy_need', label: '亲密' },
+        { key: 'novelty_seeking', label: '新奇' },
+        { key: 'risk_tolerance', label: '风险' },
+        { key: 'validation_hunger', label: '认可' },
+        { key: 'emotional_depth', label: '情感' },
+        { key: 'imagination_drive', label: '想象' }
+      ];
+      
+      const centerX = 150, centerY = 150, maxR = 100;
+      const n = traits.length;
+      
+      // 绘制网格
+      let html = '';
+      for (let level = 1; level <= 4; level++) {
+        const r = (level / 4) * maxR;
+        let points = [];
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+          points.push(`${centerX + r * Math.cos(angle)},${centerY + r * Math.sin(angle)}`);
+        }
+        html += `<polygon points="${points.join(' ')}" fill="none" stroke="rgba(244,241,237,0.1)" stroke-width="1"/>`;
+      }
+      
+      // 绘制轴线
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+        const x = centerX + maxR * Math.cos(angle);
+        const y = centerY + maxR * Math.sin(angle);
+        html += `<line x1="${centerX}" y1="${centerY}" x2="${x}" y2="${y}" stroke="rgba(244,241,237,0.1)" stroke-width="1"/>`;
+        
+        // 标签
+        const labelX = centerX + (maxR + 20) * Math.cos(angle);
+        const labelY = centerY + (maxR + 20) * Math.sin(angle);
+        html += `<text x="${labelX}" y="${labelY}" fill="rgba(244,241,237,0.6)" font-size="11" text-anchor="middle" dominant-baseline="middle">${traits[i].label}</text>`;
+      }
+      
+      // 绘制数据多边形
+      let dataPoints = [];
+      for (let i = 0; i < n; i++) {
+        const value = base[traits[i].key];
+        const r = value * maxR;
+        const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+        dataPoints.push(`${centerX + r * Math.cos(angle)},${centerY + r * Math.sin(angle)}`);
+      }
+      html += `<polygon points="${dataPoints.join(' ')}" fill="rgba(181,106,122,0.3)" stroke="#B56A7A" stroke-width="2"/>`;
+      
+      // 绘制数据点
+      for (let i = 0; i < n; i++) {
+        const value = base[traits[i].key];
+        const r = value * maxR;
+        const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+        const x = centerX + r * Math.cos(angle);
+        const y = centerY + r * Math.sin(angle);
+        html += `<circle cx="${x}" cy="${y}" r="4" fill="#B56A7A"/>`;
+      }
+      
+      svg.innerHTML = html;
+    }
+
+    // ============================================
+    // 冲突矩阵
+    // ============================================
+    function renderConflicts() {
+      const conflicts = PXEvolution.vector.conflicts;
+      const grid = document.getElementById('conflictGrid');
+      
+      const conflictNames = {
+        control_vs_submission: '控制 ↔ 服从',
+        safety_vs_risk: '安全 ↔ 风险',
+        intimacy_vs_autonomy: '亲密 ↔ 自主',
+        desire_vs_shame: '欲望 ↔ 羞耻'
+      };
+      
+      let html = '';
+      for (const [key, value] of Object.entries(conflicts)) {
+        const percent = (value * 100).toFixed(0);
+        html += `
+          <div class="conflict-item">
+            <div class="conflict-name">${conflictNames[key] || key}</div>
+            <div class="conflict-bar">
+              <div class="conflict-bar-fill" style="width: ${percent}%"></div>
+            </div>
+            <div class="conflict-value">${percent}%</div>
+          </div>
+        `;
+      }
+      
+      grid.innerHTML = html;
+    }
+
+    // ============================================
+    // 张力仪表盘
+    // ============================================
+    function renderTensionGauge() {
+      const tension = PXEvolution.vector.tension;
+      const current = tension.current;
+      const threshold = tension.threshold;
+      
+      // 更新数值
+      document.getElementById('tensionValue').textContent = (current * 100).toFixed(0) + '%';
+      document.getElementById('tensionThreshold').textContent = (threshold * 100).toFixed(0) + '%';
+      document.getElementById('tensionDecay').textContent = (tension.decay_rate * 100).toFixed(1) + '%/min';
+      
+      // 更新状态
+      const statusEl = document.getElementById('tensionStatus');
+      statusEl.className = 'tension-status';
+      if (current > threshold) {
+        statusEl.textContent = '临界';
+        statusEl.classList.add('critical');
+      } else if (current > 0.5) {
+        statusEl.textContent = '紧张';
+        statusEl.classList.add('high');
+      } else if (current > 0.2) {
+        statusEl.textContent = '适中';
+        statusEl.classList.add('moderate');
+      } else {
+        statusEl.textContent = '稳定';
+        statusEl.classList.add('low');
+      }
+      
+      // 绘制弧形
+      const svg = document.getElementById('tensionArc');
+      const percent = Math.min(current, 1);
+      const thresholdPercent = threshold;
+      
+      // 背景弧
+      const bgArc = describeArc(100, 100, 80, -180, 0);
+      // 数值弧
+      const valueAngle = -180 + (percent * 180);
+      const valueArc = describeArc(100, 100, 80, -180, valueAngle);
+      // 阈值标记
+      const thresholdAngle = -180 + (thresholdPercent * 180);
+      const thresholdX = 100 + 80 * Math.cos(thresholdAngle * Math.PI / 180);
+      const thresholdY = 100 + 80 * Math.sin(thresholdAngle * Math.PI / 180);
+      
+      svg.innerHTML = `
+        <path d="${bgArc}" fill="none" stroke="rgba(244,241,237,0.1)" stroke-width="12" stroke-linecap="round"/>
+        <path d="${valueArc}" fill="none" stroke="url(#tensionGradient)" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="${thresholdX}" cy="${thresholdY}" r="6" fill="#C9A24D"/>
+        <defs>
+          <linearGradient id="tensionGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6FA8A1"/>
+            <stop offset="50%" stop-color="#C9A24D"/>
+            <stop offset="100%" stop-color="#B56A7A"/>
+          </linearGradient>
+        </defs>
+      `;
+    }
+    
+    function describeArc(x, y, radius, startAngle, endAngle) {
+      const start = polarToCartesian(x, y, radius, endAngle);
+      const end = polarToCartesian(x, y, radius, startAngle);
+      const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+      return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArcFlag} 0 ${end.x} ${end.y}`;
+    }
+    
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const angleRad = (angleDeg * Math.PI) / 180;
+      return { x: cx + r * Math.cos(angleRad), y: cy + r * Math.sin(angleRad) };
+    }
+
+    // ============================================
+    // 演化日志
+    // ============================================
+    function renderLogs() {
+      const logs = PXEvolution.evolutionLog.slice(-50).reverse();
+      const list = document.getElementById('logList');
+      
+      if (logs.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <div>暂无演化记录</div>
+            <div style="font-size: 12px; margin-top: 8px;">开始探索或对话，系统会自动记录你的行为</div>
+          </div>
+        `;
+        return;
+      }
+      
+      let html = '';
+      for (const log of logs) {
+        const time = new Date(log.timestamp).toLocaleString();
+        const rules = log.applied_rules.join(', ');
+        const deltas = Object.entries(log.delta)
+          .filter(([k, v]) => Math.abs(v) > 0.001)
+          .map(([k, v]) => {
+            const sign = v > 0 ? '+' : '';
+            return `${k.split('.').pop()}: ${sign}${(v * 100).toFixed(1)}%`;
+          });
+        
+        html += `
+          <div class="log-item">
+            <div class="log-time">${time}</div>
+            <div class="log-rules">
+              ${log.applied_rules.map(r => `<span class="log-rule">${r}</span>`).join('')}
+            </div>
+            ${deltas.length > 0 ? `<div class="log-delta ${deltas[0].includes('-') ? 'negative' : ''}">${deltas.join(' | ')}</div>` : ''}
+          </div>
+        `;
+      }
+      
+      list.innerHTML = html;
+    }
+
+    // ============================================
+    // 快照管理
+    // ============================================
+    function renderSnapshots() {
+      const snapshots = PXEvolution.vector.snapshots;
+      const list = document.getElementById('snapshotList');
+      
+      if (snapshots.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state" style="padding: 20px;">
+            <div>暂无快照</div>
+            <div style="font-size: 12px;">保存当前状态以便回滚</div>
+          </div>
+        `;
+        return;
+      }
+      
+      let html = '';
+      for (const snap of snapshots.slice().reverse()) {
+        const time = new Date(snap.timestamp).toLocaleDateString();
+        html += `
+          <div class="snapshot-item">
+            <div>
+              <div class="snapshot-name">${snap.name}</div>
+              <div class="snapshot-time">${time}</div>
+            </div>
+            <div class="snapshot-actions">
+              <button class="snapshot-btn restore" onclick="restoreSnapshot('${snap.id}')">恢复</button>
+            </div>
+          </div>
+        `;
+      }
+      
+      list.innerHTML = html;
+    }
+    
+    function createSnapshot() {
+      const name = prompt('快照名称（可选）:', `v${PXEvolution.vector.snapshots.length + 1}`);
+      if (name === null) return;
+      
+      PXEvolution.createSnapshot(name || undefined);
+      renderSnapshots();
+      updateUI();
+      PX.Toast.success('快照已创建');
+    }
+    
+    function restoreSnapshot(id) {
+      if (!confirm('确定要恢复到这个快照吗？当前状态会被覆盖。')) return;
+      
+      if (PXEvolution.restoreSnapshot(id)) {
+        updateUI();
+        renderRadarChart();
+        renderConflicts();
+        renderTensionGauge();
+        PX.Toast.success('已恢复到快照');
+      } else {
+        PX.Toast.error('恢复失败');
+      }
+    }
+
+    // ============================================
+    // 导出功能
+    // ============================================
+    function showExportModal(title, content) {
+      document.getElementById('exportModalTitle').textContent = title;
+      document.getElementById('exportContent').value = content;
+      document.getElementById('exportModal').classList.add('active');
+    }
+    
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.remove('active');
+    }
+    
+    function copyExport() {
+      const content = document.getElementById('exportContent');
+      content.select();
+      document.execCommand('copy');
+      PX.Toast.success('已复制到剪贴板');
+    }
+    
+    function exportPrompt() {
+      const prompt = PXEvolution.generateBotPrompt();
+      showExportModal('Bot Prompt 导出', prompt);
+    }
+    
+    function exportCharacter() {
+      const card = PXEvolution.generateCharacterCard();
+      showExportModal('角色卡导出', JSON.stringify(card, null, 2));
+    }
+    
+    function exportJSON() {
+      const json = PXEvolution.exportVector();
+      showExportModal('完整 JSON 导出', json);
+    }
+    
+    function importJSON() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          
+          if (!data.base || !data.tension || !data.meta) {
+            throw new Error('无效的偏好向量格式');
+          }
+          
+          PXEvolution.vector = data;
+          PXEvolution.saveVector();
+          
+          updateUI();
+          renderRadarChart();
+          renderConflicts();
+          renderTensionGauge();
+          renderSnapshots();
+          
+          PX.Toast.success('导入成功');
+        } catch (e) {
+          PX.Toast.error('导入失败: ' + e.message);
+        }
+      };
+      input.click();
+    }
+    
+    function clearLogs() {
+      if (!confirm('确定清空所有演化日志吗？')) return;
+      PXEvolution.evolutionLog = [];
+      PXEvolution.saveEvolutionLog();
+      renderLogs();
+      PX.Toast.success('日志已清空');
+    }
+
+    function refreshRuleTable() {
+      try {
+        const table = (PXEvolution.getRuleTable && PXEvolution.getRuleTable()) || {};
+        const activeId = table.id || localStorage.getItem('px_active_rule_table') || 'v1';
+        document.getElementById('ruleVersionSelect').value = activeId;
+        document.getElementById('activeRuleName').textContent = table.name || activeId;
+        document.getElementById('ruleTableBox').value = JSON.stringify(table, null, 2);
+      } catch (e) {
+        document.getElementById('ruleTableBox').value = '无法读取规则表: ' + e.message;
+      }
+    }
+
+    function copyRuleTable() {
+      const box = document.getElementById('ruleTableBox');
+      box.select();
+      document.execCommand('copy');
+      PX.Toast.success('规则表已复制');
+    }
+
+    function switchRuleVersion() {
+      const v = document.getElementById('ruleVersionSelect').value;
+      try {
+        PXEvolution.setActiveRuleTable(v);
+        refreshRuleTable();
+        renderStrategyTable();
+        PX.Toast.success('已切换规则版本：' + v);
+      } catch (e) {
+        PX.Toast.error('切换失败：' + e.message);
+      }
+    }
+
+    function saveRuleTableEdits() {
+      try {
+        const text = document.getElementById('ruleTableBox').value;
+        const parsed = JSON.parse(text);
+        const id = parsed.id || document.getElementById('ruleVersionSelect').value;
+        PXEvolution.upsertRuleTable(id, parsed);
+        PXEvolution.setActiveRuleTable(id);
+        refreshRuleTable();
+        PX.Toast.success('规则版本已保存：' + id);
+      } catch (e) {
+        PX.Toast.error('保存失败：' + e.message);
+      }
+    }
+
+    function renderStrategyTable() {
+      try {
+        const t = PXEvolution.vector?.tension?.current || 0;
+        const s = PXEvolution.getStrategyByTension(t);
+        document.getElementById('currentStrategyBadge').textContent = `当前：${s.strategy}`;
+        document.getElementById('strategyTableBox').value = JSON.stringify(PXEvolution.tensionStrategies || [], null, 2);
+      } catch (e) {
+        document.getElementById('strategyTableBox').value = '无法读取策略表: ' + e.message;
+      }
+    }
+
+    function getNested(obj, path) {
+      return path.split('.').reduce((o, k) => o && o[k], obj);
+    }
+
+    function renderDriftCurve() {
+      const svg = document.getElementById('driftChart');
+      const metric = document.getElementById('driftMetric').value;
+      const series = (PXEvolution.driftHistory || []).slice(-120);
+
+      document.getElementById('driftCountBadge').textContent = `${series.length}点`;
+
+      if (series.length < 2) {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="800" height="220" fill="rgba(0,0,0,0.15)"></rect>
+          <text x="400" y="110" text-anchor="middle" fill="rgba(244,241,237,0.5)" font-size="14">
+            还没有足够的数据点（去对话/挑战/探索制造一些行为事件）
+          </text>
+        `;
+        return;
+      }
+
+      const values = series.map(p => {
+        const v = getNested(p, metric) ?? getNested(p.result_snapshot || {}, metric) ?? 0;
+        return typeof v === 'number' ? v : 0;
+      });
+
+      const min = Math.min(...values, 0);
+      const max = Math.max(...values, 1);
+      const pad = 0.05;
+      const yMin = Math.max(0, min - pad);
+      const yMax = Math.min(1, max + pad);
+      const w = 800, h = 220;
+
+      const toX = (i) => (i / (values.length - 1)) * w;
+      const toY = (v) => h - ((v - yMin) / Math.max(1e-6, (yMax - yMin))) * (h - 20) - 10;
+
+      let d = '';
+      values.forEach((v, i) => {
+        const x = toX(i);
+        const y = toY(v);
+        d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+      });
+
+      // 网格线
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = 10 + (i / 4) * (h - 20);
+        grid += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="rgba(244,241,237,0.08)" />`;
+      }
+
+      const last = values[values.length - 1];
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${w}" height="${h}" fill="rgba(0,0,0,0.15)"></rect>
+        ${grid}
+        <path d="${d}" fill="none" stroke="#B56A7A" stroke-width="2.5"></path>
+        <circle cx="${toX(values.length - 1)}" cy="${toY(last)}" r="4" fill="#B56A7A"></circle>
+        <text x="12" y="18" fill="rgba(244,241,237,0.7)" font-size="12">${metric}</text>
+        <text x="12" y="36" fill="rgba(244,241,237,0.5)" font-size="11">范围: ${(yMin*100).toFixed(0)}% ~ ${(yMax*100).toFixed(0)}%</text>
+      `;
+    }
+
+    function clearDrift() {
+      if (!confirm('确定清空漂移曲线数据吗？（不会删除偏好向量本身）')) return;
+      PXEvolution.driftHistory = [];
+      PXEvolution.saveDriftHistory && PXEvolution.saveDriftHistory();
+      renderDriftCurve();
+      PX.Toast.success('漂移曲线已清空');
+    }
+
+    // ============================================
+    // 启动
+    // ============================================
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
+

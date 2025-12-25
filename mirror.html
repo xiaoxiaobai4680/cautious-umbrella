@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你的探索状态 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-dark: #2A223D;
+      --primary-deep: #1a1528;
+      --accent-rose: #B56A7A;
+      --accent-rose-subtle: rgba(181, 106, 122, 0.3);
+      --highlight-ivory: #F4F1ED;
+      --text-muted: rgba(244, 241, 237, 0.5);
+      --border-subtle: rgba(244, 241, 237, 0.08);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* 背景效果 - 非常克制 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42, 34, 61, 0.4) 0%, transparent 50%),
+        linear-gradient(180deg, var(--primary-deep) 0%, #0f0d18 100%);
+      z-index: 0;
+      animation: breathe 12s ease-in-out infinite;
+    }
+    
+    @keyframes breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.98; }
+    }
+    
+    /* 导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(26, 21, 40, 0.85);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 0;
+    }
+    
+    .nav-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      color: var(--highlight-ivory);
+      letter-spacing: 1px;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s ease;
+    }
+    
+    .nav-links a:hover {
+      color: var(--highlight-ivory);
+    }
+    
+    /* 主容器 */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 24px 120px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* 页面标题区 */
+    .page-header {
+      text-align: center;
+      margin-bottom: 80px;
+      animation: fadeInUp 0.8s ease;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .page-header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--highlight-ivory);
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    
+    .page-header .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+    
+    /* 卡片通用样式 */
+    .mirror-card {
+      background: rgba(42, 34, 61, 0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 32px;
+      margin-bottom: 32px;
+      transition: all 0.4s ease;
+      animation: fadeInUp 0.8s ease;
+      animation-fill-mode: both;
+    }
+    
+    .mirror-card:nth-child(1) { animation-delay: 0.1s; }
+    .mirror-card:nth-child(2) { animation-delay: 0.2s; }
+    .mirror-card:nth-child(3) { animation-delay: 0.3s; }
+    .mirror-card:nth-child(4) { animation-delay: 0.4s; }
+    .mirror-card:nth-child(5) { animation-delay: 0.5s; }
+    .mirror-card:nth-child(6) { animation-delay: 0.6s; }
+    .mirror-card:nth-child(7) { animation-delay: 0.7s; }
+    
+    .mirror-card:hover {
+      border-color: rgba(244, 241, 237, 0.12);
+      background: rgba(42, 34, 61, 0.5);
+    }
+    
+    .card-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--highlight-ivory);
+      margin-bottom: 20px;
+      letter-spacing: 0.3px;
+    }
+    
+    /* 基础存在感模块 */
+    .alias-display {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    
+    .alias-value {
+      color: var(--highlight-ivory);
+      font-weight: 500;
+      margin-left: 8px;
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      background: rgba(181, 106, 122, 0.15);
+      border: 1px solid var(--accent-rose-subtle);
+      border-radius: 20px;
+      font-size: 14px;
+      color: var(--accent-rose);
+    }
+    
+    /* 探索阶段 */
+    .stage-indicator {
+      margin: 24px 0;
+    }
+    
+    .stage-bar {
+      height: 4px;
+      background: rgba(244, 241, 237, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    
+    .stage-progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-rose-subtle), var(--accent-rose));
+      border-radius: 2px;
+      transition: width 1s ease;
+      width: 60%; /* 根据实际阶段调整 */
+    }
+    
+    .stage-text {
+      font-size: 16px;
+      color: var(--highlight-ivory);
+      margin-bottom: 8px;
+    }
+    
+    .stage-description {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    
+    /* 偏好结构镜像 */
+    .preference-mirror {
+      padding: 24px;
+      background: rgba(26, 21, 40, 0.3);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      margin-top: 16px;
+    }
+    
+    .preference-text {
+      font-size: 16px;
+      color: var(--highlight-ivory);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    
+    .preference-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    
+    /* 探索节奏维度 */
+    .rhythm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .rhythm-dimension {
+      padding: 20px;
+      background: rgba(26, 21, 40, 0.3);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+    }
+    
+    .dimension-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    
+    .dimension-value {
+      font-size: 16px;
+      color: var(--highlight-ivory);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    
+    .dimension-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    
+    /* 安全与边界 */
+    .safety-list {
+      list-style: none;
+      margin-top: 20px;
+    }
+    
+    .safety-item {
+      padding: 16px;
+      background: rgba(26, 21, 40, 0.3);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--accent-rose-subtle);
+    }
+    
+    .safety-item-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    
+    /* 最近探索记录 */
+    .exploration-record {
+      padding: 20px;
+      background: rgba(26, 21, 40, 0.3);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      margin-top: 16px;
+    }
+    
+    .record-name {
+      font-size: 16px;
+      color: var(--highlight-ivory);
+      margin-bottom: 8px;
+    }
+    
+    .record-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    
+    /* 底部 CTA */
+    .cta-section {
+      text-align: center;
+      margin-top: 80px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .btn-primary {
+      padding: 16px 40px;
+      background: var(--accent-rose);
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: #c47a8a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(181, 106, 122, 0.3);
+    }
+    
+    .btn-secondary {
+      padding: 16px 32px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+      border-color: rgba(244, 241, 237, 0.2);
+      color: var(--highlight-ivory);
+    }
+    
+    .cta-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 640px) {
+      .container {
+        padding: 40px 20px 80px;
+      }
+      
+      .page-header h1 {
+        font-size: 28px;
+      }
+      
+      .mirror-card {
+        padding: 24px;
+      }
+      
+      .rhythm-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .cta-buttons {
+        flex-direction: column;
+      }
+      
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <div class="logo">🪞 探索镜像</div>
+      <nav class="nav-links">
+        <a href="./app.html">🏠 返回应用</a>
+        <a href="./chat.html">💬 AI 对话</a>
+        <a href="./challenge.html">🎲 随机挑战</a>
+      </nav>
+    </div>
+  </header>
+  
+  <div class="container">
+    <!-- 1. 页面标题区 -->
+    <div class="page-header">
+      <h1>🪞 你的探索镜像</h1>
+      <p class="subtitle">可视化你的探索旅程和偏好变化。这里记录的是你此刻的感受与倾向，而不是身份。</p>
+    </div>
+    
+    <!-- 2. 基础存在感模块 -->
+    <div class="mirror-card">
+      <div class="card-title">基础存在感</div>
+      <div class="alias-display">
+        你选择的称呼：<span class="alias-value" id="userAlias">探索者</span>
+      </div>
+      <div style="margin-top: 16px;">
+        <span class="status-badge" id="entryStatus">第一次探索</span>
+      </div>
+    </div>
+    
+    <!-- 3. 当前探索阶段 -->
+    <div class="mirror-card">
+      <div class="card-title">你现在所处的阶段</div>
+      <div class="stage-indicator">
+        <div class="stage-bar">
+          <div class="stage-progress" id="stageProgress"></div>
+        </div>
+        <div class="stage-text" id="stageText">深入探索</div>
+        <div class="stage-description" id="stageDescription">
+          你已经完成了一次核心探索，系统正在逐步理解你的节奏。
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. 偏好结构镜像 -->
+    <div class="mirror-card">
+      <div class="card-title">当前偏好倾向</div>
+      <div class="preference-mirror">
+        <div class="preference-text" id="preferenceText">
+          从目前的探索结果来看，你更容易在一种需要安全边界的探索状态中展开。
+        </div>
+        <div class="preference-note">
+          这不是固定标签，而是当前阶段的镜像。
+        </div>
+      </div>
+    </div>
+    
+    <!-- 5. 探索节奏与情绪偏好 -->
+    <div class="mirror-card">
+      <div class="card-title">你的探索节奏</div>
+      <div class="rhythm-grid">
+        <div class="rhythm-dimension">
+          <div class="dimension-label">节奏偏好</div>
+          <div class="dimension-value" id="rhythmValue">慢</div>
+          <div class="dimension-desc">你更倾向于缓慢、深入的探索方式</div>
+        </div>
+        <div class="rhythm-dimension">
+          <div class="dimension-label">情绪强度承受</div>
+          <div class="dimension-value" id="intensityValue">中</div>
+          <div class="dimension-desc">你可以在适度的情绪强度中保持稳定</div>
+        </div>
+        <div class="rhythm-dimension">
+          <div class="dimension-label">对结构的需要</div>
+          <div class="dimension-value" id="structureValue">高</div>
+          <div class="dimension-desc">清晰的边界和结构让你感到更安全</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 6. 安全与边界设置 -->
+    <div class="mirror-card">
+      <div class="card-title">安全与边界</div>
+      <ul class="safety-list">
+        <li class="safety-item">
+          <div class="safety-item-text">
+            你的探索始终是可中断、可返回、可重来的。
+          </div>
+        </li>
+        <li class="safety-item">
+          <div class="safety-item-text">
+            系统会尊重你的节奏，不会推动你进入不适的状态。
+          </div>
+        </li>
+        <li class="safety-item">
+          <div class="safety-item-text">
+            所有数据仅用于你的个人探索，不会与他人分享。
+          </div>
+        </li>
+      </ul>
+    </div>
+    
+    <!-- 7. 最近一次探索记录 -->
+    <div class="mirror-card">
+      <div class="card-title">最近一次探索</div>
+      <div class="exploration-record" id="lastExploration">
+        <div class="record-name">核心偏好探索</div>
+        <div class="record-meta">
+          完成时间：<span id="lastExplorationTime">刚刚</span> · 
+          用时：<span id="lastExplorationDuration">几分钟</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 8. 页面底部 CTA -->
+    <div class="cta-section">
+      <div class="cta-buttons">
+        <button class="btn-primary" onclick="continueExploration()">继续探索</button>
+        <button class="btn-secondary" onclick="reviewLast()">回顾上一次理解</button>
+      </div>
+      <p class="cta-note">你可以随时离开，这不会影响你的探索状态</p>
+    </div>
+  </div>
+  
+  <script>
+    // 从localStorage加载用户数据
+    function loadUserData() {
+      // 加载用户称呼
+      const cachedUser = localStorage.getItem('px_auth_user');
+      if (cachedUser) {
+        document.getElementById('userAlias').textContent = cachedUser;
+      }
+      
+      // 加载探索结果
+      const explorationResult = localStorage.getItem('px_exploration_result');
+      if (explorationResult) {
+        try {
+          const data = JSON.parse(explorationResult);
+          
+          // 更新探索阶段
+          updateExplorationStage(data);
+          
+          // 更新偏好倾向
+          updatePreference(data.resultType);
+          
+          // 更新探索节奏（基于结果类型推断）
+          updateRhythm(data.resultType);
+          
+          // 更新最近探索记录
+          updateLastExploration(data);
+          
+          // 更新进入状态
+          document.getElementById('entryStatus').textContent = '再次回到这里';
+        } catch (e) {
+          console.error('加载探索数据失败:', e);
+        }
+      }
+    }
+    
+    // 更新探索阶段
+    function updateExplorationStage(data) {
+      const stages = [
+        { name: '初始感知', progress: 25, desc: '你刚刚开始探索，系统正在了解你的基本倾向。' },
+        { name: '深入探索', progress: 60, desc: '你已经完成了一次核心探索，系统正在逐步理解你的节奏。' },
+        { name: '理解与回顾', progress: 80, desc: '你对自身有了更清晰的认识，可以开始整合这些理解。' },
+        { name: '整合中', progress: 95, desc: '你正在将探索的发现整合到对自我的理解中。' }
+      ];
+      
+      // 根据探索次数和结果判断阶段
+      const stageIndex = data.timeRecords ? Math.min(Math.floor(data.timeRecords.length / 2), 3) : 1;
+      const stage = stages[stageIndex];
+      
+      document.getElementById('stageText').textContent = stage.name;
+      document.getElementById('stageProgress').style.width = stage.progress + '%';
+      document.getElementById('stageDescription').textContent = stage.desc;
+    }
+    
+    // 更新偏好倾向
+    function updatePreference(resultType) {
+      const preferences = {
+        'A': '从目前的探索结果来看，你更容易在一种模糊但安全的探索状态中展开。你更在意的是被允许慢慢靠近，而不是立刻定义。',
+        'B': '从目前的探索结果来看，你更容易在需要被理解的探索状态中展开。当感受被接住时，你才会真正放松。',
+        'C': '从目前的探索结果来看，你更容易在清晰和可控的探索状态中展开。掌控感本身就是你的安全感来源。'
+      };
+      
+      const text = preferences[resultType] || preferences['B'];
+      document.getElementById('preferenceText').textContent = text;
+    }
+    
+    // 更新探索节奏
+    function updateRhythm(resultType) {
+      const rhythms = {
+        'A': { rhythm: '慢', intensity: '中', structure: '中', 
+               desc1: '你更倾向于缓慢、深入的探索方式',
+               desc2: '你可以在适度的情绪强度中保持稳定',
+               desc3: '适度的结构让你感到舒适' },
+        'B': { rhythm: '中', intensity: '低', structure: '低',
+               desc1: '你更倾向于平衡的探索节奏',
+               desc2: '你偏好较低的情绪强度，需要更多安全感',
+               desc3: '你不太需要严格的结构，更依赖理解与连接' },
+        'C': { rhythm: '快', intensity: '高', structure: '高',
+               desc1: '你更倾向于清晰、高效的探索方式',
+               desc2: '你可以在较高的情绪强度中保持稳定',
+               desc3: '清晰的边界和结构让你感到更安全' }
+      };
+      
+      const rhythm = rhythms[resultType] || rhythms['B'];
+      document.getElementById('rhythmValue').textContent = rhythm.rhythm;
+      document.getElementById('intensityValue').textContent = rhythm.intensity;
+      document.getElementById('structureValue').textContent = rhythm.structure;
+      
+      const dimensions = document.querySelectorAll('.dimension-desc');
+      dimensions[0].textContent = rhythm.desc1;
+      dimensions[1].textContent = rhythm.desc2;
+      dimensions[2].textContent = rhythm.desc3;
+    }
+    
+    // 更新最近探索记录
+    function updateLastExploration(data) {
+      if (data.timestamp) {
+        const date = new Date(data.timestamp);
+        const now = new Date();
+        const diff = Math.floor((now - date) / 1000 / 60); // 分钟差
+        
+        let timeText = '刚刚';
+        if (diff > 60) {
+          timeText = Math.floor(diff / 60) + '小时前';
+        } else if (diff > 0) {
+          timeText = diff + '分钟前';
+        }
+        
+        document.getElementById('lastExplorationTime').textContent = timeText;
+        
+        // 计算总用时
+        if (data.timeRecords && data.timeRecords.length > 0) {
+          const totalTime = data.timeRecords.reduce((sum, record) => sum + record.timeSpent, 0);
+          const minutes = Math.floor(totalTime / 1000 / 60);
+          const durationText = minutes > 0 ? minutes + '分钟' : '几分钟';
+          document.getElementById('lastExplorationDuration').textContent = durationText;
+        }
+      }
+    }
+    
+    // 继续探索
+    function continueExploration() {
+      window.location.href = './exploration.html';
+    }
+    
+    // 回顾上一次理解
+    function reviewLast() {
+      // 可以跳转到结果页面或偏好设定页面
+      window.location.href = './exploration.html';
+    }
+    
+    // 页面加载时初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+    });
+  </script>
+</body>
+</html>
+
+
+
+

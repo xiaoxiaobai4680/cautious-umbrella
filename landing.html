@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirror Desire · 理解自己，是一切亲密关系的起点</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      /* 深色主题色彩系统 - 与其他页面一致 */
+      --primary-dark: #2A223D;
+      --primary-deep: #1a1528;
+      --accent-rose: #B56A7A;
+      --accent-rose-hover: #c47a8a;
+      --highlight-ivory: #F4F1ED;
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --text-primary: #F4F1ED;
+      --text-muted: rgba(244, 241, 237, 0.6);
+      --border: rgba(244, 241, 237, 0.1);
+      --border-hover: rgba(244, 241, 237, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text-primary);
+      line-height: 1.8;
+      background: var(--primary-deep);
+      overflow-x: hidden;
+    }
+
+    /* 背景效果 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42, 34, 61, 0.5) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(181, 106, 122, 0.1) 0%, transparent 50%),
+        linear-gradient(180deg, var(--primary-deep) 0%, #0f0d18 100%);
+      z-index: -1;
+    }
+
+    /* 导航栏 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      backdrop-filter: blur(20px);
+      background: rgba(26, 21, 40, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--highlight-ivory);
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s ease;
+      padding: 8px 0;
+    }
+
+    .nav-links a:hover {
+      color: var(--highlight-ivory);
+    }
+
+    .nav-cta {
+      background: var(--accent-rose);
+      color: white !important;
+      padding: 10px 24px;
+      border-radius: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent-rose-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(181, 106, 122, 0.4);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 24px 80px;
+      position: relative;
+    }
+
+    .hero-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-content {
+      animation: fadeInUp 0.8s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      color: var(--highlight-ivory);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hero h1 span {
+      color: var(--accent-rose);
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 28px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-rose-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(181, 106, 122, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(244, 241, 237, 0.08);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(244, 241, 237, 0.12);
+      border-color: var(--border-hover);
+    }
+
+    .hero-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Hero Visual */
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    .visual-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(10px);
+    }
+
+    .visual-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+
+    .visual-title {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .visual-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .visual-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .visual-tag {
+      padding: 6px 14px;
+      border-radius: 16px;
+      background: rgba(181, 106, 122, 0.15);
+      color: var(--accent-rose);
+      font-size: 12px;
+    }
+
+    /* Section 通用样式 */
+    section {
+      padding: 100px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--highlight-ivory);
+      margin-bottom: 16px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .section-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* 快速开始区 */
+    .quick-start {
+      background: rgba(244, 241, 237, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      margin-bottom: 80px;
+    }
+
+    .quick-start-title {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .path-card {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+    }
+
+    .path-card:hover {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.08);
+      transform: translateY(-4px);
+    }
+
+    .path-card.featured {
+      border-color: rgba(181, 106, 122, 0.5);
+      background: rgba(181, 106, 122, 0.1);
+    }
+
+    .path-card.featured::before {
+      content: '推荐';
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: var(--accent-rose);
+      color: white;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .path-icon {
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+
+    .path-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .path-time {
+      font-size: 13px;
+      color: var(--accent-rose);
+      margin-bottom: 8px;
+    }
+
+    .path-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* 功能介绍 */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: rgba(244, 241, 237, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-hover);
+      background: rgba(244, 241, 237, 0.06);
+    }
+
+    .feature-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .feature-title {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .feature-link {
+      color: var(--accent-rose);
+      text-decoration: none;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: gap 0.2s ease;
+    }
+
+    .feature-link:hover {
+      gap: 10px;
+    }
+
+    /* 安全承诺 */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .trust-card {
+      background: rgba(111, 168, 161, 0.08);
+      border: 1px solid rgba(111, 168, 161, 0.2);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .trust-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .trust-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .trust-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+
+    .faq-question {
+      font-size: 17px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .faq-answer {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      padding-left: 32px;
+    }
+
+    /* Final CTA */
+    .final-cta {
+      text-align: center;
+      padding: 80px 24px;
+      background: linear-gradient(180deg, transparent 0%, rgba(181, 106, 122, 0.08) 100%);
+      border-radius: 32px;
+      margin: 40px auto;
+      max-width: 800px;
+    }
+
+    .final-cta h2 {
+      font-size: 32px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .final-cta p {
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .final-cta .btn-primary {
+      padding: 16px 36px;
+      font-size: 16px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px 24px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .footer-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .footer-tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .footer-section h5 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .footer-section a {
+      display: block;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .footer-section a:hover {
+      color: var(--accent-rose);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 响应式 */
+    @media (max-width: 900px) {
+      .hero-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero h1 {
+        font-size: 36px;
+      }
+
+      .hero-cta {
+        justify-content: center;
+      }
+
+      .hero-visual {
+        order: -1;
+      }
+
+      .path-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .trust-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 28px;
+      }
+
+      .section-title {
+        font-size: 28px;
+      }
+
+      .quick-start {
+        padding: 32px 20px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <!-- 导航栏 -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">Mirror Desire</div>
+      <nav class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#trust">安全</a>
+        <a href="#faq">常见问题</a>
+        <a href="./app.html" class="nav-cta">进入应用</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1>理解自己，是一切<span>亲密关系</span>的起点</h1>
+        <p class="hero-subtitle">
+          Mirror Desire 是一个帮助你探索内心偏好的私密空间。<br>
+          不是定义你是谁，而是帮助你理解——你渴望什么。
+        </p>
+        <div class="hero-cta">
+          <a href="./auth.html" class="btn btn-primary">🌟 开始探索</a>
+          <a href="./app.html?path=quick" class="btn btn-secondary">⚡ 快速开始</a>
+          <a href="./exploration.html" class="btn btn-secondary">🔮 测试偏好</a>
+        </div>
+        <p class="hero-note">
+          ⚡ 快速开始 = 3分钟上手 &nbsp;|&nbsp; 🔮 测试偏好 = 7道问答发现你的类型
+        </p>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-card">
+          <div class="visual-icon">🪞</div>
+          <div class="visual-title">这不是一个测试</div>
+          <div class="visual-desc">
+            没有对错，没有标签，只有对自己更深的理解。<br>
+            在安全的空间里，探索那些模糊的渴望。
+          </div>
+          <div class="visual-tags">
+            <span class="visual-tag">私密安全</span>
+            <span class="visual-tag">本地存储</span>
+            <span class="visual-tag">随时删除</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快速开始 -->
+  <section>
+    <div class="quick-start">
+      <h3 class="quick-start-title">🚀 选择你的开始方式</h3>
+      <div class="path-grid">
+        <a href="./app.html?path=quick" class="path-card featured">
+          <div class="path-icon">⚡</div>
+          <div class="path-title">快速开始</div>
+          <div class="path-time">约 3 分钟</div>
+          <div class="path-desc">直接开始 AI 对话，边聊边探索，适合想要立即体验的你</div>
+        </a>
+        <a href="./exploration.html" class="path-card">
+          <div class="path-icon">🔮</div>
+          <div class="path-title">偏好探索</div>
+          <div class="path-time">约 10 分钟</div>
+          <div class="path-desc">7 道问答，发现你的探索类型，获得个性化建议</div>
+        </a>
+        <a href="./initial_config.html" class="path-card">
+          <div class="path-icon">🎛️</div>
+          <div class="path-title">深度配置</div>
+          <div class="path-time">约 20 分钟</div>
+          <div class="path-desc">详细设置驱动方式、心理特征等参数，获得精准体验</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能介绍 -->
+  <section id="features">
+    <div class="section-header">
+      <h2 class="section-title">核心功能</h2>
+      <p class="section-subtitle">四大模块，帮助你探索、理解、创造</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔮</div>
+        <div class="feature-title">探索系统</div>
+        <div class="feature-desc">
+          通过引导式问答和情境选择，逐步理解你的偏好结构。
+          没有标签，只有对自己更深的认识。
+        </div>
+        <a href="./exploration.html" class="feature-link">开始探索 →</a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">AI 对话</div>
+        <div class="feature-desc">
+          与 AI 进行沉浸式剧情对话，共同创作属于你的故事。
+          AI 会根据你的偏好，生成个性化的回应。
+        </div>
+        <a href="./chat.html" class="feature-link">开始对话 →</a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👤</div>
+        <div class="feature-title">角色工坊</div>
+        <div class="feature-desc">
+          创建和管理虚拟角色，设置性格、反应规则、张力曲线。
+          也可以直接使用预设的典型角色。
+        </div>
+        <a href="./characters.html" class="feature-link">进入工坊 →</a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <div class="feature-title">剧本管理</div>
+        <div class="feature-desc">
+          管理你的剧本、片段和模板。创作完整的故事，
+          或保存灵感碎片以备后用。
+        </div>
+        <a href="./stories.html" class="feature-link">管理剧本 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安全承诺 -->
+  <section id="trust">
+    <div class="section-header">
+      <h2 class="section-title">🔒 你的隐私，我们守护</h2>
+      <p class="section-subtitle">在探索最私密的自己时，安全感是第一位的</p>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card">
+        <div class="trust-icon">🔐</div>
+        <div class="trust-title">数据本地存储</div>
+        <div class="trust-desc">所有探索数据存储在你的设备上，不上传到任何服务器</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">🚫</div>
+        <div class="trust-title">不追踪身份</div>
+        <div class="trust-desc">我们不收集任何可识别你身份的信息</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">🗑️</div>
+        <div class="trust-title">随时可删除</div>
+        <div class="trust-desc">一键清除所有数据，不留任何痕迹</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="section-header">
+      <h2 class="section-title">常见问题</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>❓</span> 这个系统会给我贴标签吗？
+        </div>
+        <div class="faq-answer">
+          不会。我们不使用任何身份标签。系统只是帮助你发现和理解自己的偏好，
+          而不是定义你是什么人。所有的"结果"都只是一种可能的解读，你可以随时修改或忽略。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>❓</span> "角色管理"和"角色画廊"有什么区别？
+        </div>
+        <div class="faq-answer">
+          角色工坊是创建和编辑角色的地方，你可以自定义角色的各种属性。
+          角色画廊展示了 6 个预设的典型角色，你可以直接使用或作为参考。
+          两个功能已经整合，你可以在角色工坊中查看和使用预设角色。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>❓</span> "剧本"和"片段"有什么区别？
+        </div>
+        <div class="faq-answer">
+          剧本是完整的故事框架，包含角色、情节、场景等完整设定。
+          片段是灵感碎片——一个场景、一段对话或一个想法。
+          两者已整合到"剧本管理"中，你可以在同一个地方管理所有创作内容。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>❓</span> "幻想引擎"是什么？
+        </div>
+        <div class="faq-answer">
+          幻想引擎是系统的核心算法可视化工具，展示你的偏好参数如何影响体验生成。
+          对于大多数用户，你不需要直接使用它——系统会自动根据你的探索调整参数。
+          如果你对技术细节感兴趣，可以在"设置"中找到它。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <div class="final-cta">
+    <h2>准备好开始探索了吗？</h2>
+    <p>理解自己，是一切亲密关系的起点。</p>
+    <a href="./auth.html" class="btn btn-primary">🌟 免费开始探索</a>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Mirror Desire</div>
+        <p class="footer-tagline">
+          一个帮助你探索和理解内心偏好的私密空间。<br>
+          不定义，只理解。
+        </p>
+      </div>
+      <div class="footer-section">
+        <h5>开始</h5>
+        <a href="./auth.html">登录 / 注册</a>
+        <a href="./app.html">进入应用</a>
+        <a href="./exploration.html">偏好探索</a>
+      </div>
+      <div class="footer-section">
+        <h5>功能</h5>
+        <a href="./chat.html">AI 对话</a>
+        <a href="./characters.html">角色工坊</a>
+        <a href="./stories.html">剧本管理</a>
+        <a href="./archive.html">我的档案</a>
+      </div>
+      <div class="footer-section">
+        <h5>更多</h5>
+        <a href="./evolution.html">🧬 偏好演化</a>
+        <a href="./mirror.html">🪞 探索镜像</a>
+        <a href="./challenge.html">🎲 随机挑战</a>
+        <a href="./engine.html">📊 偏好分析</a>
+        <a href="./community.html">🌐 社区广场</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2024 Mirror Desire · 你的探索，你的空间
+    </div>
+  </footer>
+</body>
+</html>

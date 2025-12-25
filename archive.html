@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的档案 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-dark: #2A223D;
+      --primary-deep: #1a1528;
+      --accent-rose: #B56A7A;
+      --accent-rose-hover: #c47a8a;
+      --highlight-ivory: #F4F1ED;
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --text-muted: rgba(244, 241, 237, 0.6);
+      --border: rgba(244, 241, 237, 0.1);
+      --border-hover: rgba(244, 241, 237, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42, 34, 61, 0.4) 0%, transparent 50%),
+        linear-gradient(180deg, var(--primary-deep) 0%, #0f0d18 100%);
+      z-index: -1;
+    }
+
+    /* 导航 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(26, 21, 40, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--highlight-ivory);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .nav-link.active {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.15);
+      color: var(--highlight-ivory);
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* 页面标题 */
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* 标签页 */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(244, 241, 237, 0.05);
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .tab:hover {
+      color: var(--highlight-ivory);
+    }
+
+    .tab.active {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    /* 内容面板 */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--highlight-ivory);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 工具栏 */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(244, 241, 237, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 8px 16px;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .btn-primary {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-rose-hover);
+    }
+
+    .btn-success {
+      background: var(--safe-green);
+      border-color: var(--safe-green);
+      color: white;
+    }
+
+    .btn-danger {
+      border-color: #ff5757;
+      color: #ff5757;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 87, 87, 0.1);
+    }
+
+    /* 存档列表 */
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .archive-item {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+
+    .archive-item:hover {
+      border-color: var(--border-hover);
+      background: rgba(244, 241, 237, 0.08);
+    }
+
+    .archive-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .archive-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--highlight-ivory);
+      margin-bottom: 4px;
+    }
+
+    .archive-meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .archive-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .archive-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .archive-tag {
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(181, 106, 122, 0.15);
+      color: var(--accent-rose);
+      font-size: 12px;
+    }
+
+    .archive-preview {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(26, 21, 40, 0.4);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-height: 80px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .archive-preview::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(transparent, rgba(26, 21, 40, 0.9));
+    }
+
+    .archive-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 进度恢复 */
+    .progress-card {
+      background: rgba(111, 168, 161, 0.1);
+      border: 1px solid rgba(111, 168, 161, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-title h3 {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .progress-badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: var(--safe-green);
+      color: white;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .progress-bar-container {
+      height: 8px;
+      background: rgba(244, 241, 237, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--safe-green);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 历史时间线 */
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 24px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -26px;
+      top: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary-deep);
+      border: 2px solid var(--accent-rose);
+    }
+
+    .timeline-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .timeline-content {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .timeline-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .timeline-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .timeline-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      color: var(--highlight-ivory);
+      margin-bottom: 8px;
+    }
+
+    .empty-desc {
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* 模态框 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(244, 241, 237, 0.1);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(244, 241, 237, 0.2);
+      color: var(--highlight-ivory);
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* PDF 预览 */
+    .pdf-preview {
+      background: white;
+      color: #333;
+      padding: 40px;
+      border-radius: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: Georgia, serif;
+      line-height: 1.8;
+    }
+
+    .pdf-preview h1 {
+      font-size: 24px;
+      margin-bottom: 16px;
+      color: #2A223D;
+    }
+
+    .pdf-preview h2 {
+      font-size: 18px;
+      margin: 24px 0 12px;
+      color: #5C617A;
+    }
+
+    .pdf-preview p {
+      margin-bottom: 12px;
+    }
+
+    .pdf-preview .meta {
+      color: #999;
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(42, 34, 61, 0.95);
+      border: 1px solid var(--border);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      z-index: 300;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success { border-color: var(--safe-green); color: var(--safe-green); }
+    .toast.error { border-color: var(--warn-amber); color: var(--warn-amber); }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .nav { flex-direction: column; gap: 12px; }
+      .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; }
+      .toolbar { flex-direction: column; }
+      .search-box { max-width: none; width: 100%; }
+      .archive-header { flex-direction: column; }
+      .archive-actions { width: 100%; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <div class="nav-left">
+        <span class="logo">Mirror Desire</span>
+      </div>
+      <div class="nav-links">
+        <a href="./app.html" class="nav-link">🏠 首页</a>
+        <a href="./chat.html" class="nav-link">💬 AI 对话</a>
+        <a href="./community.html" class="nav-link">🌐 社区</a>
+        <a href="./archive.html" class="nav-link active">📁 档案</a>
+        <a href="./landing.html" class="nav-link">了解系统</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>📁 我的档案</h1>
+      <p>管理你的剧情存档、恢复中断的探索、查看历史记录</p>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value" id="totalArchives">0</div>
+        <div class="stat-label">剧情存档</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💬</div>
+        <div class="stat-value" id="totalChats">0</div>
+        <div class="stat-label">对话记录</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔮</div>
+        <div class="stat-value" id="totalExplorations">0</div>
+        <div class="stat-label">探索历程</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-value" id="totalHours">0</div>
+        <div class="stat-label">探索时长(小时)</div>
+      </div>
+    </div>
+
+    <!-- 标签页 -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('archives')">🗄️ 剧情存档</button>
+      <button class="tab" onclick="switchTab('progress')">💾 进度恢复</button>
+      <button class="tab" onclick="switchTab('history')">📜 探索历史</button>
+      <button class="tab" onclick="switchTab('export')">📄 导出管理</button>
+    </div>
+
+    <!-- 剧情存档 -->
+    <div class="tab-content active" id="tab-archives">
+      <div class="toolbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="archiveSearch" placeholder="搜索存档..." oninput="filterArchives()" />
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn" onclick="sortArchives('date')">📅 按时间</button>
+          <button class="btn" onclick="sortArchives('name')">🔤 按名称</button>
+          <button class="btn btn-primary" onclick="createArchive()">➕ 新建存档</button>
+        </div>
+      </div>
+
+      <div class="archive-list" id="archiveList">
+        <!-- 存档列表将在这里渲染 -->
+      </div>
+    </div>
+
+    <!-- 进度恢复 -->
+    <div class="tab-content" id="tab-progress">
+      <div id="progressList">
+        <!-- 进度列表将在这里渲染 -->
+      </div>
+    </div>
+
+    <!-- 探索历史 -->
+    <div class="tab-content" id="tab-history">
+      <div class="toolbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="historySearch" placeholder="搜索历史..." oninput="filterHistory()" />
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn" onclick="filterHistoryByType('all')">全部</button>
+          <button class="btn" onclick="filterHistoryByType('exploration')">探索</button>
+          <button class="btn" onclick="filterHistoryByType('chat')">对话</button>
+          <button class="btn btn-danger" onclick="clearHistory()">🗑️ 清空历史</button>
+        </div>
+      </div>
+
+      <div class="timeline" id="historyTimeline">
+        <!-- 历史时间线将在这里渲染 -->
+      </div>
+    </div>
+
+    <!-- 导出管理 -->
+    <div class="tab-content" id="tab-export">
+      <div class="stats-grid" style="margin-bottom: 24px;">
+        <div class="stat-card" style="cursor: pointer;" onclick="exportAllToPDF()">
+          <div class="stat-icon">📄</div>
+          <div class="stat-label" style="font-size: 15px; color: var(--highlight-ivory);">导出全部为 PDF</div>
+        </div>
+        <div class="stat-card" style="cursor: pointer;" onclick="exportToJSON()">
+          <div class="stat-icon">📦</div>
+          <div class="stat-label" style="font-size: 15px; color: var(--highlight-ivory);">导出数据备份</div>
+        </div>
+        <div class="stat-card" style="cursor: pointer;" onclick="importData()">
+          <div class="stat-icon">📥</div>
+          <div class="stat-label" style="font-size: 15px; color: var(--highlight-ivory);">导入数据</div>
+        </div>
+        <div class="stat-card" style="cursor: pointer;" onclick="clearAllData()">
+          <div class="stat-icon">🗑️</div>
+          <div class="stat-label" style="font-size: 15px; color: #ff5757;">清除所有数据</div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 16px;">最近导出</h3>
+      <div class="archive-list" id="exportHistory">
+        <!-- 导出历史将在这里渲染 -->
+      </div>
+    </div>
+  </main>
+
+  <!-- PDF 预览模态框 -->
+  <div class="modal-overlay" id="pdfModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📄 PDF 预览</h3>
+        <button class="modal-close" onclick="closePdfModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pdf-preview" id="pdfPreview">
+          <!-- PDF 预览内容 -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closePdfModal()">取消</button>
+        <button class="btn btn-primary" onclick="downloadPDF()">📥 下载 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 存档详情模态框 -->
+  <div class="modal-overlay" id="archiveModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="archiveModalTitle">存档详情</h3>
+        <button class="modal-close" onclick="closeArchiveModal()">✕</button>
+      </div>
+      <div class="modal-body" id="archiveModalBody">
+        <!-- 存档详情内容 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" onclick="deleteCurrentArchive()">🗑️ 删除</button>
+        <button class="btn" onclick="closeArchiveModal()">关闭</button>
+        <button class="btn btn-primary" onclick="continueArchive()">▶️ 继续</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏的文件输入 -->
+  <input type="file" id="importInput" accept=".json" style="display: none;" onchange="handleImport(event)" />
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================
+    // 数据存储键
+    // ============================================
+    const STORAGE_KEYS = {
+      ARCHIVES: 'px_archives',
+      CHAT_DATA: 'px_chat_data',
+      EXPLORATION: 'px_exploration_result',
+      FANTASY_START: 'px_fantasy_start',
+      INIT_CONFIG: 'px_init_config',
+      HISTORY: 'px_history',
+      EXPORT_HISTORY: 'px_export_history'
+    };
+
+    // ============================================
+    // 状态
+    // ============================================
+    let state = {
+      archives: [],
+      history: [],
+      exportHistory: [],
+      currentArchiveId: null,
+      currentPdfContent: null,
+      sortBy: 'date',
+      filterType: 'all'
+    };
+
+    // ============================================
+    // 初始化
+    // ============================================
+    function init() {
+      loadData();
+      renderStats();
+      renderArchives();
+      renderProgress();
+      renderHistory();
+      renderExportHistory();
+    }
+
+    function loadData() {
+      // 加载存档
+      state.archives = JSON.parse(localStorage.getItem(STORAGE_KEYS.ARCHIVES) || '[]');
+      
+      // 加载历史
+      state.history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+      
+      // 加载导出历史
+      state.exportHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPORT_HISTORY) || '[]');
+      
+      // 如果历史为空，从其他数据源收集
+      if (state.history.length === 0) {
+        collectHistory();
+      }
+    }
+
+    function collectHistory() {
+      const history = [];
+      
+      // 收集对话历史
+      const chatData = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}');
+      if (chatData.chats) {
+        chatData.chats.forEach(chat => {
+          history.push({
+            id: 'chat_' + chat.id,
+            type: 'chat',
+            title: chat.title,
+            timestamp: chat.updatedAt || chat.createdAt,
+            data: chat
+          });
+        });
+      }
+      
+      // 收集探索结果
+      const exploration = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPLORATION) || 'null');
+      if (exploration) {
+        history.push({
+          id: 'exploration_' + (exploration.timestamp || Date.now()),
+          type: 'exploration',
+          title: '偏好探索',
+          timestamp: exploration.timestamp || new Date().toISOString(),
+          data: exploration
+        });
+      }
+      
+      // 收集幻想起始
+      const fantasyStart = JSON.parse(localStorage.getItem(STORAGE_KEYS.FANTASY_START) || 'null');
+      if (fantasyStart) {
+        history.push({
+          id: 'fantasy_' + Date.now(),
+          type: 'fantasy',
+          title: '起始情境探索',
+          timestamp: fantasyStart.timestamp || new Date().toISOString(),
+          data: fantasyStart
+        });
+      }
+      
+      // 按时间排序
+      history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      state.history = history;
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+    }
+
+    // ============================================
+    // 统计
+    // ============================================
+    function renderStats() {
+      document.getElementById('totalArchives').textContent = state.archives.length;
+      
+      const chatData = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}');
+      document.getElementById('totalChats').textContent = (chatData.chats || []).length;
+      
+      document.getElementById('totalExplorations').textContent = state.history.filter(h => h.type === 'exploration' || h.type === 'fantasy').length;
+      
+      // 估算探索时长
+      let totalMinutes = 0;
+      state.history.forEach(h => {
+        if (h.data?.timeRecords) {
+          totalMinutes += h.data.timeRecords.reduce((sum, r) => sum + (r.timeSpent || 0), 0) / 60000;
+        }
+      });
+      const chatData2 = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}');
+      if (chatData2.chats) {
+        totalMinutes += chatData2.chats.reduce((sum, c) => sum + (c.messages?.length || 0) * 2, 0);
+      }
+      document.getElementById('totalHours').textContent = Math.round(totalMinutes / 60 * 10) / 10;
+    }
+
+    // ============================================
+    // 标签页切换
+    // ============================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    // ============================================
+    // 存档管理
+    // ============================================
+    function renderArchives() {
+      const container = document.getElementById('archiveList');
+      const searchTerm = document.getElementById('archiveSearch').value.toLowerCase();
+      
+      let archives = state.archives.filter(a => 
+        a.title.toLowerCase().includes(searchTerm) ||
+        (a.tags || []).some(t => t.toLowerCase().includes(searchTerm))
+      );
+      
+      // 排序
+      if (state.sortBy === 'date') {
+        archives.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      } else {
+        archives.sort((a, b) => a.title.localeCompare(b.title));
+      }
+      
+      if (archives.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📁</div>
+            <div class="empty-title">还没有存档</div>
+            <div class="empty-desc">完成的剧情会自动保存到这里，你也可以手动创建存档</div>
+            <button class="btn btn-primary" onclick="createArchive()">➕ 创建第一个存档</button>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = archives.map(archive => `
+        <div class="archive-item" data-id="${archive.id}">
+          <div class="archive-header">
+            <div>
+              <div class="archive-title">${escapeHtml(archive.title)}</div>
+              <div class="archive-meta">
+                <span>📅 ${formatDate(archive.updatedAt)}</span>
+                <span>📝 ${archive.content?.length || 0} 字</span>
+                <span>💬 ${archive.messages?.length || 0} 条对话</span>
+              </div>
+            </div>
+            <div class="archive-actions">
+              <button class="btn" onclick="viewArchive('${archive.id}')">👁️ 查看</button>
+              <button class="btn" onclick="exportArchiveToPDF('${archive.id}')">📄 PDF</button>
+              <button class="btn btn-danger" onclick="deleteArchive('${archive.id}')">🗑️</button>
+            </div>
+          </div>
+          ${archive.tags?.length ? `
+            <div class="archive-tags">
+              ${archive.tags.map(t => `<span class="archive-tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          ` : ''}
+          ${archive.content ? `
+            <div class="archive-preview">${escapeHtml(archive.content.slice(0, 200))}</div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function createArchive() {
+      const title = prompt('请输入存档名称：', '新存档 ' + new Date().toLocaleDateString());
+      if (!title) return;
+      
+      const archive = {
+        id: Date.now().toString(),
+        title: title,
+        content: '',
+        messages: [],
+        tags: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      // 尝试从当前对话导入
+      const chatData = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}');
+      if (chatData.currentChatId && chatData.chats) {
+        const currentChat = chatData.chats.find(c => c.id === chatData.currentChatId);
+        if (currentChat && confirm('是否将当前对话导入到此存档？')) {
+          archive.messages = currentChat.messages || [];
+          archive.content = currentChat.messages?.map(m => `${m.role === 'user' ? '用户' : 'AI'}: ${m.content}`).join('\n\n') || '';
+        }
+      }
+      
+      state.archives.unshift(archive);
+      saveArchives();
+      renderArchives();
+      renderStats();
+      showToast('存档创建成功', 'success');
+    }
+
+    function viewArchive(id) {
+      const archive = state.archives.find(a => a.id === id);
+      if (!archive) return;
+      
+      state.currentArchiveId = id;
+      document.getElementById('archiveModalTitle').textContent = archive.title;
+      document.getElementById('archiveModalBody').innerHTML = `
+        <div style="margin-bottom: 16px;">
+          <strong>创建时间：</strong> ${formatDate(archive.createdAt)}<br>
+          <strong>更新时间：</strong> ${formatDate(archive.updatedAt)}<br>
+          <strong>标签：</strong> ${archive.tags?.join(', ') || '无'}
+        </div>
+        <div style="margin-bottom: 16px;">
+          <strong>内容预览：</strong>
+          <div style="background: rgba(244, 241, 237, 0.05); padding: 16px; border-radius: 10px; margin-top: 8px; max-height: 300px; overflow-y: auto; white-space: pre-wrap;">
+${escapeHtml(archive.content || archive.messages?.map(m => `${m.role === 'user' ? '👤 用户' : '🤖 AI'}: ${m.content}`).join('\n\n') || '暂无内容')}
+          </div>
+        </div>
+      `;
+      document.getElementById('archiveModal').classList.add('show');
+    }
+
+    function closeArchiveModal() {
+      document.getElementById('archiveModal').classList.remove('show');
+      state.currentArchiveId = null;
+    }
+
+    function deleteArchive(id) {
+      if (!confirm('确定删除此存档吗？此操作不可恢复。')) return;
+      
+      state.archives = state.archives.filter(a => a.id !== id);
+      saveArchives();
+      renderArchives();
+      renderStats();
+      showToast('存档已删除', 'success');
+    }
+
+    function deleteCurrentArchive() {
+      if (state.currentArchiveId) {
+        deleteArchive(state.currentArchiveId);
+        closeArchiveModal();
+      }
+    }
+
+    function continueArchive() {
+      const archive = state.archives.find(a => a.id === state.currentArchiveId);
+      if (!archive) return;
+      
+      // 将存档内容恢复到对话
+      const chatData = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}');
+      chatData.chats = chatData.chats || [];
+      
+      const newChat = {
+        id: Date.now().toString(),
+        title: archive.title,
+        messages: archive.messages || [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      chatData.chats.unshift(newChat);
+      chatData.currentChatId = newChat.id;
+      localStorage.setItem(STORAGE_KEYS.CHAT_DATA, JSON.stringify(chatData));
+      
+      closeArchiveModal();
+      showToast('正在跳转到对话...', 'success');
+      setTimeout(() => {
+        window.location.href = './chat.html';
+      }, 1000);
+    }
+
+    function filterArchives() {
+      renderArchives();
+    }
+
+    function sortArchives(by) {
+      state.sortBy = by;
+      renderArchives();
+    }
+
+    function saveArchives() {
+      localStorage.setItem(STORAGE_KEYS.ARCHIVES, JSON.stringify(state.archives));
+    }
+
+    // ============================================
+    // 进度恢复
+    // ============================================
+    function renderProgress() {
+      const container = document.getElementById('progressList');
+      const progressItems = [];
+      
+      // 检查对话进度
+      const chatData = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}');
+      if (chatData.chats?.length > 0) {
+        chatData.chats.slice(0, 3).forEach(chat => {
+          if (chat.messages?.length > 0) {
+            progressItems.push({
+              type: 'chat',
+              title: chat.title || '对话',
+              progress: Math.min(100, chat.messages.length * 10),
+              lastMessage: chat.messages[chat.messages.length - 1]?.content?.slice(0, 100) || '',
+              timestamp: chat.updatedAt,
+              action: () => {
+                localStorage.setItem(STORAGE_KEYS.CHAT_DATA, JSON.stringify({ ...chatData, currentChatId: chat.id }));
+                window.location.href = './chat.html';
+              }
+            });
+          }
+        });
+      }
+      
+      // 检查探索进度
+      const exploration = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPLORATION) || 'null');
+      if (exploration) {
+        progressItems.push({
+          type: 'exploration',
+          title: '偏好探索',
+          progress: exploration.completed ? 100 : 60,
+          lastMessage: `结果类型: ${exploration.resultType || '进行中'}`,
+          timestamp: exploration.timestamp,
+          action: () => window.location.href = './exploration.html'
+        });
+      }
+      
+      // 检查初始配置
+      const initConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.INIT_CONFIG) || 'null');
+      if (initConfig && !initConfig.completed) {
+        progressItems.push({
+          type: 'config',
+          title: '初始配置',
+          progress: 30,
+          lastMessage: '配置进行中...',
+          timestamp: initConfig.timestamp,
+          action: () => window.location.href = './initial_config.html'
+        });
+      }
+      
+      if (progressItems.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">💾</div>
+            <div class="empty-title">没有进行中的内容</div>
+            <div class="empty-desc">开始新的探索或对话后，进度会自动保存</div>
+            <button class="btn btn-primary" onclick="window.location.href='./chat.html'">💬 开始对话</button>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = progressItems.map(item => `
+        <div class="progress-card">
+          <div class="progress-header">
+            <div class="progress-title">
+              <h3>${item.type === 'chat' ? '💬' : item.type === 'exploration' ? '🔮' : '⚙️'} ${escapeHtml(item.title)}</h3>
+              <span class="progress-badge">${item.progress}%</span>
+            </div>
+            <button class="btn btn-primary" onclick="(${item.action.toString()})()">▶️ 继续</button>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" style="width: ${item.progress}%"></div>
+          </div>
+          <div class="progress-info">
+            <span>${escapeHtml(item.lastMessage.slice(0, 50))}${item.lastMessage.length > 50 ? '...' : ''}</span>
+            <span>${formatDate(item.timestamp)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // 探索历史
+    // ============================================
+    function renderHistory() {
+      const container = document.getElementById('historyTimeline');
+      const searchTerm = document.getElementById('historySearch')?.value?.toLowerCase() || '';
+      
+      let history = state.history.filter(h => {
+        if (state.filterType !== 'all' && h.type !== state.filterType) return false;
+        if (searchTerm && !h.title.toLowerCase().includes(searchTerm)) return false;
+        return true;
+      });
+      
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📜</div>
+            <div class="empty-title">暂无历史记录</div>
+            <div class="empty-desc">你的探索和对话历史会记录在这里</div>
+          </div>
+        `;
+        return;
+      }
+      
+      // 按日期分组
+      const grouped = {};
+      history.forEach(h => {
+        const date = new Date(h.timestamp).toLocaleDateString();
+        if (!grouped[date]) grouped[date] = [];
+        grouped[date].push(h);
+      });
+      
+      let html = '';
+      Object.entries(grouped).forEach(([date, items]) => {
+        html += `<div style="color: var(--text-muted); font-size: 13px; margin: 20px 0 10px; padding-left: 30px;">${date}</div>`;
+        items.forEach(item => {
+          const icon = item.type === 'chat' ? '💬' : item.type === 'exploration' ? '🔮' : '🌙';
+          html += `
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date">${formatTime(item.timestamp)}</div>
+              <div class="timeline-content">
+                <div class="timeline-title">${icon} ${escapeHtml(item.title)}</div>
+                <div class="timeline-desc">${getHistoryDescription(item)}</div>
+                <div class="timeline-actions">
+                  <button class="btn" onclick="viewHistoryDetail('${item.id}')">查看详情</button>
+                  <button class="btn" onclick="archiveFromHistory('${item.id}')">存为档案</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      });
+      
+      container.innerHTML = html;
+    }
+
+    function getHistoryDescription(item) {
+      if (item.type === 'chat') {
+        return `${item.data?.messages?.length || 0} 条对话`;
+      } else if (item.type === 'exploration') {
+        return `探索结果: ${item.data?.resultType || '未知'}`;
+      } else {
+        return '幻想起始探索';
+      }
+    }
+
+    function filterHistory() {
+      renderHistory();
+    }
+
+    function filterHistoryByType(type) {
+      state.filterType = type;
+      renderHistory();
+    }
+
+    function viewHistoryDetail(id) {
+      const item = state.history.find(h => h.id === id);
+      if (!item) return;
+      
+      alert(`历史详情:\n\n标题: ${item.title}\n类型: ${item.type}\n时间: ${formatDate(item.timestamp)}\n\n${JSON.stringify(item.data, null, 2).slice(0, 500)}...`);
+    }
+
+    function archiveFromHistory(id) {
+      const item = state.history.find(h => h.id === id);
+      if (!item) return;
+      
+      const archive = {
+        id: Date.now().toString(),
+        title: item.title,
+        content: item.type === 'chat' 
+          ? item.data?.messages?.map(m => `${m.role === 'user' ? '用户' : 'AI'}: ${m.content}`).join('\n\n') || ''
+          : JSON.stringify(item.data, null, 2),
+        messages: item.data?.messages || [],
+        tags: [item.type],
+        createdAt: item.timestamp,
+        updatedAt: new Date().toISOString()
+      };
+      
+      state.archives.unshift(archive);
+      saveArchives();
+      renderArchives();
+      renderStats();
+      showToast('已保存为存档', 'success');
+    }
+
+    function clearHistory() {
+      if (!confirm('确定清空所有历史记录吗？此操作不可恢复。')) return;
+      
+      state.history = [];
+      localStorage.setItem(STORAGE_KEYS.HISTORY, '[]');
+      renderHistory();
+      showToast('历史已清空', 'success');
+    }
+
+    // ============================================
+    // 导出功能
+    // ============================================
+    function exportArchiveToPDF(id) {
+      const archive = state.archives.find(a => a.id === id);
+      if (!archive) return;
+      
+      state.currentPdfContent = {
+        title: archive.title,
+        content: archive.content || archive.messages?.map(m => `${m.role === 'user' ? '👤 用户' : '🤖 AI'}: ${m.content}`).join('\n\n') || '',
+        meta: {
+          createdAt: archive.createdAt,
+          tags: archive.tags
+        }
+      };
+      
+      renderPdfPreview();
+      document.getElementById('pdfModal').classList.add('show');
+    }
+
+    function exportAllToPDF() {
+      if (state.archives.length === 0) {
+        showToast('没有可导出的存档', 'error');
+        return;
+      }
+      
+      let content = '';
+      state.archives.forEach((archive, index) => {
+        content += `\n\n${'='.repeat(50)}\n`;
+        content += `【${index + 1}】${archive.title}\n`;
+        content += `创建时间: ${formatDate(archive.createdAt)}\n`;
+        content += `${'='.repeat(50)}\n\n`;
+        content += archive.content || archive.messages?.map(m => `${m.role === 'user' ? '用户' : 'AI'}: ${m.content}`).join('\n\n') || '暂无内容';
+      });
+      
+      state.currentPdfContent = {
+        title: '全部存档导出',
+        content: content,
+        meta: {
+          createdAt: new Date().toISOString(),
+          count: state.archives.length
+        }
+      };
+      
+      renderPdfPreview();
+      document.getElementById('pdfModal').classList.add('show');
+    }
+
+    function renderPdfPreview() {
+      const preview = document.getElementById('pdfPreview');
+      const data = state.currentPdfContent;
+      
+      preview.innerHTML = `
+        <h1>${escapeHtml(data.title)}</h1>
+        <p class="meta">
+          导出时间: ${new Date().toLocaleString()}<br>
+          ${data.meta.tags ? `标签: ${data.meta.tags.join(', ')}` : ''}
+          ${data.meta.count ? `共 ${data.meta.count} 个存档` : ''}
+        </p>
+        <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+        <div style="white-space: pre-wrap;">${escapeHtml(data.content)}</div>
+      `;
+    }
+
+    function closePdfModal() {
+      document.getElementById('pdfModal').classList.remove('show');
+      state.currentPdfContent = null;
+    }
+
+    function downloadPDF() {
+      if (!state.currentPdfContent) return;
+      
+      // 使用 print 对话框生成 PDF（浏览器原生方式）
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>${state.currentPdfContent.title}</title>
+          <style>
+            body {
+              font-family: Georgia, serif;
+              line-height: 1.8;
+              padding: 40px;
+              max-width: 800px;
+              margin: 0 auto;
+              color: #333;
+            }
+            h1 { font-size: 24px; margin-bottom: 16px; color: #2A223D; }
+            .meta { color: #999; font-size: 12px; margin-bottom: 24px; }
+            hr { border: none; border-top: 1px solid #ddd; margin: 20px 0; }
+            pre { white-space: pre-wrap; font-family: inherit; }
+            @media print {
+              body { padding: 20px; }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>${escapeHtml(state.currentPdfContent.title)}</h1>
+          <p class="meta">
+            导出时间: ${new Date().toLocaleString()}<br>
+            来源: Mirror Desire 性偏好探索系统
+          </p>
+          <hr>
+          <pre>${escapeHtml(state.currentPdfContent.content)}</pre>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      
+      setTimeout(() => {
+        printWindow.print();
+      }, 500);
+      
+      // 记录导出历史
+      addExportHistory('PDF', state.currentPdfContent.title);
+      closePdfModal();
+    }
+
+    function exportToJSON() {
+      const data = {
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        archives: state.archives,
+        history: state.history,
+        chatData: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT_DATA) || '{}'),
+        exploration: JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPLORATION) || 'null'),
+        initConfig: JSON.parse(localStorage.getItem(STORAGE_KEYS.INIT_CONFIG) || 'null'),
+        fantasyStart: JSON.parse(localStorage.getItem(STORAGE_KEYS.FANTASY_START) || 'null'),
+        preferences: JSON.parse(localStorage.getItem('px_pref') || '{}')
+      };
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mirror-desire-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      
+      addExportHistory('JSON', '完整数据备份');
+      showToast('数据已导出', 'success');
+    }
+
+    function importData() {
+      document.getElementById('importInput').click();
+    }
+
+    function handleImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          
+          if (!data.version) {
+            throw new Error('无效的备份文件');
+          }
+          
+          if (!confirm(`确定导入此备份吗？\n\n导出时间: ${formatDate(data.exportedAt)}\n存档数: ${data.archives?.length || 0}\n\n这将覆盖现有数据。`)) {
+            return;
+          }
+          
+          // 恢复数据
+          if (data.archives) {
+            localStorage.setItem(STORAGE_KEYS.ARCHIVES, JSON.stringify(data.archives));
+          }
+          if (data.history) {
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(data.history));
+          }
+          if (data.chatData) {
+            localStorage.setItem(STORAGE_KEYS.CHAT_DATA, JSON.stringify(data.chatData));
+          }
+          if (data.exploration) {
+            localStorage.setItem(STORAGE_KEYS.EXPLORATION, JSON.stringify(data.exploration));
+          }
+          if (data.initConfig) {
+            localStorage.setItem(STORAGE_KEYS.INIT_CONFIG, JSON.stringify(data.initConfig));
+          }
+          if (data.fantasyStart) {
+            localStorage.setItem(STORAGE_KEYS.FANTASY_START, JSON.stringify(data.fantasyStart));
+          }
+          if (data.preferences) {
+            localStorage.setItem('px_pref', JSON.stringify(data.preferences));
+          }
+          
+          showToast('数据导入成功', 'success');
+          setTimeout(() => location.reload(), 1000);
+          
+        } catch (error) {
+          showToast('导入失败: ' + error.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearAllData() {
+      if (!confirm('⚠️ 警告！\n\n确定清除所有数据吗？\n\n这将删除所有存档、对话、探索记录等。\n此操作不可恢复！')) return;
+      if (!confirm('请再次确认：真的要删除所有数据吗？')) return;
+      
+      Object.values(STORAGE_KEYS).forEach(key => {
+        localStorage.removeItem(key);
+      });
+      localStorage.removeItem('px_pref');
+      localStorage.removeItem('px_chat_settings');
+      localStorage.removeItem('px_auth_user');
+      localStorage.removeItem('px_auth_token');
+      
+      showToast('所有数据已清除', 'success');
+      setTimeout(() => location.reload(), 1000);
+    }
+
+    function addExportHistory(type, title) {
+      state.exportHistory.unshift({
+        id: Date.now().toString(),
+        type: type,
+        title: title,
+        timestamp: new Date().toISOString()
+      });
+      
+      // 只保留最近 20 条
+      state.exportHistory = state.exportHistory.slice(0, 20);
+      localStorage.setItem(STORAGE_KEYS.EXPORT_HISTORY, JSON.stringify(state.exportHistory));
+      renderExportHistory();
+    }
+
+    function renderExportHistory() {
+      const container = document.getElementById('exportHistory');
+      
+      if (state.exportHistory.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 30px;">
+            <div class="empty-desc">暂无导出记录</div>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = state.exportHistory.map(item => `
+        <div class="archive-item">
+          <div class="archive-header">
+            <div>
+              <div class="archive-title">${item.type === 'PDF' ? '📄' : '📦'} ${escapeHtml(item.title)}</div>
+              <div class="archive-meta">
+                <span>格式: ${item.type}</span>
+                <span>📅 ${formatDate(item.timestamp)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // 工具函数
+    // ============================================
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return '未知';
+      return new Date(isoString).toLocaleString();
+    }
+
+    function formatTime(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // 启动
+    init();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>欢迎 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-dark: #2A223D;
+      --primary-deep: #1a1528;
+      --accent-rose: #B56A7A;
+      --accent-rose-hover: #c47a8a;
+      --highlight-ivory: #F4F1ED;
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --text-muted: rgba(244, 241, 237, 0.6);
+      --border: rgba(244, 241, 237, 0.1);
+      --border-hover: rgba(244, 241, 237, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42, 34, 61, 0.4) 0%, transparent 50%),
+        linear-gradient(180deg, var(--primary-deep) 0%, #0f0d18 100%);
+      z-index: -1;
+    }
+
+    /* 顶部导航 */
+    header {
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--highlight-ivory);
+      text-decoration: none;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--highlight-ivory);
+    }
+
+    /* 主容器 */
+    .container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 标签页 */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(244, 241, 237, 0.05);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 28px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab:hover {
+      color: var(--highlight-ivory);
+    }
+
+    .tab.active {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    /* 表单面板 */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 表单标题 */
+    .panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .panel-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    /* 表单元素 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.06);
+      color: var(--highlight-ivory);
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      background: rgba(244, 241, 237, 0.08);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* 密码强度 */
+    .password-strength {
+      height: 4px;
+      background: rgba(244, 241, 237, 0.1);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .password-strength-bar.weak { width: 33%; background: var(--warn-amber); }
+    .password-strength-bar.medium { width: 66%; background: #f0ad4e; }
+    .password-strength-bar.strong { width: 100%; background: var(--safe-green); }
+
+    /* 验证码输入框 */
+    .code-inputs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .code-input {
+      width: 48px;
+      height: 56px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.06);
+      color: var(--highlight-ivory);
+      transition: all 0.2s ease;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+    }
+
+    /* 辅助链接 */
+    .helper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .helper-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .helper-row a {
+      color: var(--accent-rose);
+      text-decoration: none;
+    }
+
+    .helper-row a:hover {
+      text-decoration: underline;
+    }
+
+    /* 按钮 */
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-rose-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    /* 加载动画 */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 状态提示 */
+    .status-message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .status-message.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .status-message.success {
+      background: rgba(111, 168, 161, 0.15);
+      border: 1px solid rgba(111, 168, 161, 0.3);
+      color: var(--safe-green);
+    }
+
+    .status-message.error {
+      background: rgba(181, 106, 122, 0.15);
+      border: 1px solid rgba(181, 106, 122, 0.3);
+      color: var(--accent-rose);
+    }
+
+    /* 分隔线 */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 24px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* 步骤指示器（找回密码） */
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 28px;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(244, 241, 237, 0.1);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .step.active .step-number {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    .step.done .step-number {
+      background: var(--safe-green);
+      border-color: var(--safe-green);
+      color: white;
+    }
+
+    .step-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .step.active .step-label {
+      color: var(--highlight-ivory);
+    }
+
+    /* 倒计时 */
+    .countdown {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 16px;
+    }
+
+    .countdown a {
+      color: var(--accent-rose);
+      cursor: pointer;
+    }
+
+    .countdown a.disabled {
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* 底部说明 */
+    .footer-note {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 24px;
+      line-height: 1.8;
+    }
+
+    /* 响应式 */
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 24px 20px;
+        border-radius: 20px;
+      }
+
+      .tabs {
+        flex-direction: row;
+      }
+
+      .tab {
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+
+      .code-input {
+        width: 42px;
+        height: 50px;
+        font-size: 20px;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./landing.html" class="logo">Mirror Desire</a>
+    <a href="./landing.html" class="nav-link">了解更多 →</a>
+  </header>
+
+  <div class="container">
+    <div class="auth-card">
+      <!-- 演示模式提示 -->
+      <div id="demoNotice" class="demo-notice" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px; background: rgba(124, 93, 255, 0.12); border: 1px solid rgba(124, 93, 255, 0.3); border-radius: 12px; margin-bottom: 20px;">
+          <span style="font-size: 24px;">🎭</span>
+          <div style="flex: 1;">
+            <div style="font-size: 14px; font-weight: 500; color: #a699ff;">演示模式</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">无需真实后端，输入任意用户名密码即可体验</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 标签页切换 -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('login')">登录</button>
+        <button class="tab" onclick="switchTab('register')">注册</button>
+        <button class="tab" onclick="switchTab('reset')">找回密码</button>
+      </div>
+
+      <!-- ==================== 登录面板 ==================== -->
+      <div class="tab-panel active" id="panel-login">
+        <h2 class="panel-title">欢迎回来</h2>
+        <p class="panel-subtitle">继续你的探索之旅</p>
+
+        <div class="status-message" id="loginStatus"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>邮箱或用户名</label>
+            <input type="text" id="loginEmail" placeholder="you@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="loginPassword" placeholder="输入密码" required minlength="6" />
+          </div>
+
+          <div class="helper-row">
+            <label>
+              <input type="checkbox" id="rememberMe" />
+              记住我
+            </label>
+            <a href="#" onclick="switchTab('reset'); return false;">忘记密码？</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="loginBtn">
+            进入探索
+          </button>
+        </form>
+
+        <div class="footer-note">
+          你的探索是私密的、可中断的、由你掌控<br>
+          我们不会收集任何可识别身份的信息
+        </div>
+      </div>
+
+      <!-- ==================== 注册面板 ==================== -->
+      <div class="tab-panel" id="panel-register">
+        <h2 class="panel-title">开始探索</h2>
+        <p class="panel-subtitle">创建账号，保存你的探索进度</p>
+
+        <div class="status-message" id="registerStatus"></div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="regUsername" placeholder="给自己起个名字" required minlength="2" />
+          </div>
+
+          <div class="form-group">
+            <label>邮箱</label>
+            <input type="email" id="regEmail" placeholder="you@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="regPassword" placeholder="至少 6 位" required minlength="6" oninput="checkPasswordStrength(this.value)" />
+            <div class="password-strength">
+              <div class="password-strength-bar" id="passwordStrengthBar"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>确认密码</label>
+            <input type="password" id="regPasswordConfirm" placeholder="再次输入密码" required minlength="6" />
+          </div>
+
+          <div class="helper-row">
+            <label>
+              <input type="checkbox" id="agreeTerms" required />
+              我已阅读并同意 <a href="#">服务条款</a> 和 <a href="#">隐私政策</a>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="registerBtn">
+            创建账号
+          </button>
+        </form>
+
+        <div class="footer-note">
+          注册即表示你同意我们的服务条款
+        </div>
+      </div>
+
+      <!-- ==================== 找回密码面板 ==================== -->
+      <div class="tab-panel" id="panel-reset">
+        <!-- 步骤 1: 输入邮箱 -->
+        <div id="resetStep1">
+          <div class="steps">
+            <div class="step active">
+              <div class="step-number">1</div>
+              <div class="step-label">验证邮箱</div>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <div class="step-label">输入验证码</div>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-label">设置新密码</div>
+            </div>
+          </div>
+
+          <h2 class="panel-title">找回密码</h2>
+          <p class="panel-subtitle">输入注册时使用的邮箱</p>
+
+          <div class="status-message" id="resetStatus1"></div>
+
+          <div class="form-group">
+            <label>邮箱地址</label>
+            <input type="email" id="resetEmail" placeholder="you@example.com" required />
+          </div>
+
+          <button class="btn btn-primary" onclick="sendResetCode()">
+            发送验证码
+          </button>
+
+          <button class="btn btn-secondary" onclick="switchTab('login')">
+            返回登录
+          </button>
+        </div>
+
+        <!-- 步骤 2: 输入验证码 -->
+        <div id="resetStep2" style="display: none;">
+          <div class="steps">
+            <div class="step done">
+              <div class="step-number">✓</div>
+              <div class="step-label">验证邮箱</div>
+            </div>
+            <div class="step active">
+              <div class="step-number">2</div>
+              <div class="step-label">输入验证码</div>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-label">设置新密码</div>
+            </div>
+          </div>
+
+          <h2 class="panel-title">输入验证码</h2>
+          <p class="panel-subtitle">已发送至 <span id="maskedEmail">y***@example.com</span></p>
+
+          <div class="status-message" id="resetStatus2"></div>
+
+          <div class="code-inputs">
+            <input type="text" class="code-input" maxlength="1" data-index="0" />
+            <input type="text" class="code-input" maxlength="1" data-index="1" />
+            <input type="text" class="code-input" maxlength="1" data-index="2" />
+            <input type="text" class="code-input" maxlength="1" data-index="3" />
+            <input type="text" class="code-input" maxlength="1" data-index="4" />
+            <input type="text" class="code-input" maxlength="1" data-index="5" />
+          </div>
+
+          <button class="btn btn-primary" onclick="verifyResetCode()">
+            验证
+          </button>
+
+          <div class="countdown">
+            <span id="countdownText">60 秒后可重新发送</span>
+            <a id="resendLink" class="disabled" onclick="resendCode()">重新发送</a>
+          </div>
+        </div>
+
+        <!-- 步骤 3: 设置新密码 -->
+        <div id="resetStep3" style="display: none;">
+          <div class="steps">
+            <div class="step done">
+              <div class="step-number">✓</div>
+              <div class="step-label">验证邮箱</div>
+            </div>
+            <div class="step done">
+              <div class="step-number">✓</div>
+              <div class="step-label">输入验证码</div>
+            </div>
+            <div class="step active">
+              <div class="step-number">3</div>
+              <div class="step-label">设置新密码</div>
+            </div>
+          </div>
+
+          <h2 class="panel-title">设置新密码</h2>
+          <p class="panel-subtitle">请设置一个安全的新密码</p>
+
+          <div class="status-message" id="resetStatus3"></div>
+
+          <div class="form-group">
+            <label>新密码</label>
+            <input type="password" id="newPassword" placeholder="至少 6 位" required minlength="6" oninput="checkPasswordStrength(this.value, 'newPasswordStrengthBar')" />
+            <div class="password-strength">
+              <div class="password-strength-bar" id="newPasswordStrengthBar"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>确认新密码</label>
+            <input type="password" id="newPasswordConfirm" placeholder="再次输入新密码" required minlength="6" />
+          </div>
+
+          <button class="btn btn-primary" onclick="resetPassword()">
+            确认重置
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // 配置
+    // ============================================
+    const CONFIG = {
+      API_BASE: '',
+      REDIRECT_AFTER_LOGIN: './app.html',
+      TOKEN_EXPIRES_IN: 7200
+    };
+
+    // 检测演示模式并显示提示
+    const isDemoMode = !CONFIG.API_BASE;
+    if (isDemoMode) {
+      document.addEventListener('DOMContentLoaded', () => {
+        const notice = document.getElementById('demoNotice');
+        if (notice) notice.style.display = 'block';
+      });
+    }
+
+    let resetState = {
+      email: '',
+      countdown: 0,
+      countdownTimer: null
+    };
+
+    // ============================================
+    // 标签页切换
+    // ============================================
+    function switchTab(tabName) {
+      // 更新标签按钮状态
+      document.querySelectorAll('.tab').forEach((tab, index) => {
+        tab.classList.toggle('active', ['login', 'register', 'reset'][index] === tabName);
+      });
+
+      // 更新面板显示
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.getElementById('panel-' + tabName).classList.add('active');
+
+      // 重置找回密码步骤
+      if (tabName === 'reset') {
+        showResetStep(1);
+      }
+    }
+
+    // ============================================
+    // 登录
+    // ============================================
+    async function handleLogin(event) {
+      event.preventDefault();
+      
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const remember = document.getElementById('rememberMe').checked;
+      const btn = document.getElementById('loginBtn');
+
+      setButtonLoading(btn, true);
+      hideStatus('loginStatus');
+
+      try {
+        const response = await fetch(CONFIG.API_BASE + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.code === 200) {
+          // 保存登录状态
+          const storage = remember ? localStorage : sessionStorage;
+          storage.setItem('px_auth_token', data.data.token);
+          storage.setItem('px_auth_user', email);
+          if (data.data.expiresIn) {
+            storage.setItem('px_auth_expires', Date.now() + data.data.expiresIn * 1000);
+          }
+
+          showStatus('loginStatus', '登录成功，正在跳转...', 'success');
+          setTimeout(() => {
+            window.location.href = CONFIG.REDIRECT_AFTER_LOGIN;
+          }, 800);
+        } else {
+          showStatus('loginStatus', data.message || '登录失败，请检查用户名和密码', 'error');
+        }
+      } catch (error) {
+        // 开发模式：模拟登录成功
+        console.log('API 未连接，使用模拟登录');
+        localStorage.setItem('px_auth_token', 'mock_token_' + Date.now());
+        localStorage.setItem('px_auth_user', email);
+        showStatus('loginStatus', '登录成功（演示模式）', 'success');
+        setTimeout(() => {
+          window.location.href = CONFIG.REDIRECT_AFTER_LOGIN;
+        }, 800);
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    }
+
+    // ============================================
+    // 注册
+    // ============================================
+    async function handleRegister(event) {
+      event.preventDefault();
+
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+      const btn = document.getElementById('registerBtn');
+
+      // 验证
+      if (password !== passwordConfirm) {
+        showStatus('registerStatus', '两次输入的密码不一致', 'error');
+        return;
+      }
+
+      setButtonLoading(btn, true);
+      hideStatus('registerStatus');
+
+      try {
+        const response = await fetch(CONFIG.API_BASE + '/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.code === 200) {
+          localStorage.setItem('px_auth_token', data.data?.token || 'new_user_token');
+          localStorage.setItem('px_auth_user', username);
+          localStorage.setItem('px_user_email', email);
+
+          showStatus('registerStatus', '注册成功！正在跳转...', 'success');
+          setTimeout(() => {
+            window.location.href = CONFIG.REDIRECT_AFTER_LOGIN;
+          }, 800);
+        } else if (response.status === 409) {
+          showStatus('registerStatus', '该邮箱或用户名已被注册', 'error');
+        } else {
+          showStatus('registerStatus', data.message || '注册失败，请稍后重试', 'error');
+        }
+      } catch (error) {
+        // 开发模式：模拟注册成功
+        console.log('API 未连接，使用模拟注册');
+        localStorage.setItem('px_auth_token', 'mock_token_' + Date.now());
+        localStorage.setItem('px_auth_user', username);
+        showStatus('registerStatus', '注册成功（演示模式）', 'success');
+        setTimeout(() => {
+          window.location.href = CONFIG.REDIRECT_AFTER_LOGIN;
+        }, 800);
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    }
+
+    // ============================================
+    // 找回密码
+    // ============================================
+    function showResetStep(step) {
+      document.getElementById('resetStep1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('resetStep2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('resetStep3').style.display = step === 3 ? 'block' : 'none';
+    }
+
+    async function sendResetCode() {
+      const email = document.getElementById('resetEmail').value.trim();
+      if (!email) {
+        showStatus('resetStatus1', '请输入邮箱地址', 'error');
+        return;
+      }
+
+      resetState.email = email;
+
+      try {
+        await fetch(CONFIG.API_BASE + '/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+      } catch (error) {
+        console.log('API 未连接，模拟发送验证码');
+      }
+
+      // 显示步骤 2
+      const maskedEmail = email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
+      document.getElementById('maskedEmail').textContent = maskedEmail;
+      showResetStep(2);
+      startCountdown();
+    }
+
+    function startCountdown() {
+      resetState.countdown = 60;
+      updateCountdownDisplay();
+      
+      resetState.countdownTimer = setInterval(() => {
+        resetState.countdown--;
+        updateCountdownDisplay();
+        
+        if (resetState.countdown <= 0) {
+          clearInterval(resetState.countdownTimer);
+        }
+      }, 1000);
+    }
+
+    function updateCountdownDisplay() {
+      const text = document.getElementById('countdownText');
+      const link = document.getElementById('resendLink');
+      
+      if (resetState.countdown > 0) {
+        text.textContent = `${resetState.countdown} 秒后可重新发送 `;
+        link.className = 'disabled';
+      } else {
+        text.textContent = '';
+        link.className = '';
+      }
+    }
+
+    function resendCode() {
+      if (resetState.countdown > 0) return;
+      sendResetCode();
+    }
+
+    function verifyResetCode() {
+      const inputs = document.querySelectorAll('.code-input');
+      let code = '';
+      inputs.forEach(input => code += input.value);
+
+      if (code.length !== 6) {
+        showStatus('resetStatus2', '请输入完整的 6 位验证码', 'error');
+        return;
+      }
+
+      // 模拟验证成功
+      showResetStep(3);
+    }
+
+    async function resetPassword() {
+      const password = document.getElementById('newPassword').value;
+      const passwordConfirm = document.getElementById('newPasswordConfirm').value;
+
+      if (password !== passwordConfirm) {
+        showStatus('resetStatus3', '两次输入的密码不一致', 'error');
+        return;
+      }
+
+      try {
+        await fetch(CONFIG.API_BASE + '/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: resetState.email, password })
+        });
+      } catch (error) {
+        console.log('API 未连接，模拟重置密码');
+      }
+
+      showStatus('resetStatus3', '密码重置成功！正在跳转到登录...', 'success');
+      setTimeout(() => {
+        switchTab('login');
+      }, 1500);
+    }
+
+    // ============================================
+    // 验证码输入框自动切换
+    // ============================================
+    document.querySelectorAll('.code-input').forEach((input, index, inputs) => {
+      input.addEventListener('input', (e) => {
+        const value = e.target.value;
+        if (value && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && index > 0) {
+          inputs[index - 1].focus();
+        }
+      });
+
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const pastedData = e.clipboardData.getData('text').slice(0, 6);
+        pastedData.split('').forEach((char, i) => {
+          if (inputs[i]) inputs[i].value = char;
+        });
+        if (pastedData.length === 6) {
+          inputs[5].focus();
+        }
+      });
+    });
+
+    // ============================================
+    // 工具函数
+    // ============================================
+    function setButtonLoading(btn, loading) {
+      if (loading) {
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerHTML;
+        btn.innerHTML = '<div class="spinner"></div> 处理中...';
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = btn.dataset.originalText || btn.innerHTML;
+      }
+    }
+
+    function showStatus(id, message, type) {
+      const el = document.getElementById(id);
+      el.textContent = message;
+      el.className = `status-message show ${type}`;
+    }
+
+    function hideStatus(id) {
+      document.getElementById(id).className = 'status-message';
+    }
+
+    function checkPasswordStrength(password, barId = 'passwordStrengthBar') {
+      const bar = document.getElementById(barId);
+      let strength = 0;
+
+      if (password.length >= 6) strength++;
+      if (password.length >= 10) strength++;
+      if (/[A-Z]/.test(password) && /[a-z]/.test(password)) strength++;
+      if (/[0-9]/.test(password)) strength++;
+      if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+      bar.className = 'password-strength-bar';
+      if (strength <= 2) bar.classList.add('weak');
+      else if (strength <= 3) bar.classList.add('medium');
+      else bar.classList.add('strong');
+    }
+
+    // ============================================
+    // 初始化
+    // ============================================
+    function init() {
+      // 检查是否已登录
+      const token = localStorage.getItem('px_auth_token') || sessionStorage.getItem('px_auth_token');
+      if (token) {
+        // 已登录，跳转到主应用
+        // window.location.href = CONFIG.REDIRECT_AFTER_LOGIN;
+      }
+
+      // 检查 URL 参数
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'register') {
+        switchTab('register');
+      } else if (params.get('tab') === 'reset') {
+        switchTab('reset');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虚拟角色工坊 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-deep: #1a1528;
+      --panel: rgba(42, 34, 61, 0.6);
+      --panel-hover: rgba(52, 44, 71, 0.7);
+      --accent-rose: #B56A7A;
+      --accent-rose-glow: rgba(181, 106, 122, 0.25);
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --highlight-ivory: #F4F1ED;
+      --text-muted: rgba(244, 241, 237, 0.55);
+      --border-subtle: rgba(244, 241, 237, 0.1);
+      --border-hover: rgba(244, 241, 237, 0.2);
+      
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42,34,61,0.4) 0%, transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(181, 106, 122, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #120d1f 0%, #0b0915 100%);
+      z-index: 0;
+    }
+    
+    /* 导航 */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(26, 21, 40, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .nav-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: var(--space-lg);
+    }
+    
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    
+    .nav-links a:hover {
+      color: var(--highlight-ivory);
+    }
+    
+    /* 主容器 */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 80px var(--space-xl) var(--space-2xl);
+    }
+    
+    /* 页面标题 */
+    .page-header {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+      padding: var(--space-2xl) 0;
+    }
+    
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      font-family: Georgia, serif;
+    }
+    
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* 页面标签切换 */
+    .page-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: var(--space-xl);
+    }
+
+    .page-tab {
+      padding: 12px 24px;
+      border-radius: 24px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(244, 241, 237, 0.05);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-tab:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .page-tab.active {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    /* 标签页内容 */
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* 预设角色画廊 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: var(--space-xl);
+    }
+
+    .gallery-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .gallery-card:hover {
+      border-color: var(--accent-rose);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .gallery-card-header {
+      padding: var(--space-xl);
+      background: linear-gradient(135deg, rgba(181, 106, 122, 0.15) 0%, rgba(42, 34, 61, 0.4) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+
+    .gallery-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(181, 106, 122, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .gallery-info h3 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .gallery-info p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .gallery-card-body {
+      padding: var(--space-xl);
+    }
+
+    .gallery-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .gallery-stat {
+      text-align: center;
+      padding: var(--space-md);
+      background: rgba(244, 241, 237, 0.04);
+      border-radius: var(--radius-md);
+    }
+
+    .gallery-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .gallery-stat-bar {
+      height: 6px;
+      background: rgba(244, 241, 237, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .gallery-stat-fill {
+      height: 100%;
+      background: var(--accent-rose);
+      border-radius: 3px;
+    }
+
+    .gallery-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .gallery-tag {
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: rgba(244, 241, 237, 0.08);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .gallery-actions {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .gallery-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .gallery-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .gallery-btn.primary {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    .gallery-btn.primary:hover {
+      background: #c47a8a;
+    }
+    
+    /* 双栏布局 */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: var(--space-xl);
+    }
+    
+    /* 面板 */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      transition: all 0.3s ease;
+    }
+    
+    .panel:hover {
+      border-color: var(--border-hover);
+    }
+    
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    
+    /* 模块标题 */
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-md) var(--space-lg);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-lg);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .module-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    
+    .module-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    
+    .module-header .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      background: var(--accent-rose);
+      border-radius: 10px;
+      color: white;
+    }
+    
+    .module-content {
+      padding: 0 var(--space-sm);
+      margin-bottom: var(--space-xl);
+    }
+    
+    /* 表单元素 */
+    .form-group {
+      margin-bottom: var(--space-lg);
+    }
+    
+    .form-label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+    
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-md);
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 3px var(--accent-rose-glow);
+    }
+    
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239aa3b5' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    
+    /* 滑块 */
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    
+    .slider-group input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-subtle);
+      padding: 0;
+      border: none;
+      cursor: pointer;
+    }
+    
+    .slider-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--accent-rose-glow);
+    }
+    
+    .slider-value {
+      min-width: 40px;
+      text-align: right;
+      font-size: 13px;
+      color: var(--accent-rose);
+      font-weight: 600;
+    }
+    
+    /* 开关 */
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) 0;
+    }
+    
+    .toggle-label {
+      font-size: 14px;
+      color: var(--highlight-ivory);
+    }
+    
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .toggle.active {
+      background: var(--accent-rose);
+    }
+    
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    
+    .toggle.active::after {
+      transform: translateX(20px);
+    }
+    
+    /* 按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-xl);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: var(--accent-rose);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #c47a8a;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px var(--accent-rose-glow);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--highlight-ivory);
+      border: 1px solid var(--border-subtle);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-hover);
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+    
+    /* 角色卡片 */
+    .character-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    
+    .character-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .character-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-hover);
+      transform: translateX(4px);
+    }
+    
+    .character-card.selected {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.1);
+    }
+    
+    .character-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .character-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    
+    .character-role {
+      font-size: 12px;
+      color: var(--accent-rose);
+      padding: 2px 8px;
+      background: rgba(181, 106, 122, 0.15);
+      border-radius: 10px;
+    }
+    
+    .character-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: var(--space-md);
+    }
+    
+    /* 预览区域 */
+    .preview-section {
+      position: sticky;
+      top: 80px;
+    }
+    
+    .preview-box {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 400px;
+      overflow-y: auto;
+      color: var(--safe-green);
+    }
+    
+    .preview-box .key {
+      color: var(--accent-rose);
+    }
+    
+    .preview-box .string {
+      color: var(--safe-green);
+    }
+    
+    .preview-box .number {
+      color: var(--warn-amber);
+    }
+    
+    .preview-box .boolean {
+      color: #7c5dff;
+    }
+    
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-2xl);
+      color: var(--text-muted);
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: var(--space-lg);
+      opacity: 0.5;
+    }
+    
+    /* 提示 */
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: var(--space-xs);
+    }
+    
+    /* 分隔线 */
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: var(--space-xl) 0;
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      z-index: 1000;
+      animation: toastIn 0.3s ease;
+    }
+    
+    .toast.success {
+      border-color: var(--safe-green);
+    }
+    
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 响应式 */
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      
+      .preview-section {
+        position: static;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .container {
+        padding: 70px var(--space-lg) var(--space-xl);
+      }
+      
+      .form-row, .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+      
+      .nav {
+        padding: var(--space-md) var(--space-lg);
+      }
+      
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <!-- 导航 -->
+  <nav class="nav">
+    <div class="nav-title">
+      <span>🎭</span>
+      <span>虚拟角色工坊</span>
+    </div>
+    <div class="nav-links">
+      <a href="./landing.html">首页</a>
+      <a href="./fantasy_start.html">起始情境</a>
+      <a href="./stories.html">剧本管理</a>
+      <a href="./app.html">主控台</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- 页面标题 -->
+    <header class="page-header">
+      <h1>👤 角色管理</h1>
+      <p>创建自定义角色或使用预设的典型角色。每个角色包含 5 个核心模块。</p>
+      
+      <!-- 功能切换标签 -->
+      <div class="page-tabs">
+        <button class="page-tab active" onclick="switchPageTab('editor')">✨ 角色工坊</button>
+        <button class="page-tab" onclick="switchPageTab('gallery')">🎭 预设角色</button>
+        <button class="page-tab" onclick="switchPageTab('library')">📚 我的角色</button>
+      </div>
+    </header>
+
+    <!-- 角色工坊标签页 -->
+    <div class="tab-page active" id="tab-editor">
+    <div class="layout">
+      <!-- 左侧：角色编辑器 -->
+      <div class="editor-section">
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>✨</span>
+            <span>角色编辑器</span>
+          </h2>
+          
+          <!-- 基础信息 -->
+          <div class="form-group">
+            <label class="form-label">角色 ID</label>
+            <input type="text" id="characterId" placeholder="如：guide_01, mirror_sage" />
+            <div class="hint">唯一标识符，用于系统调用</div>
+          </div>
+
+          <!-- 模块 1: Surface Identity -->
+          <div class="module-header" onclick="toggleModule('surface')">
+            <h3><span>🎭</span> 模块一：表面身份 (Surface Identity)</h3>
+            <span class="badge">必填</span>
+          </div>
+          <div class="module-content" id="module-surface">
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">语气 (Tone)</label>
+                <select id="tone">
+                  <option value="calm">平静 (calm)</option>
+                  <option value="assertive">坚定 (assertive)</option>
+                  <option value="teasing">戏谑 (teasing)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">存在感 (Presence)</label>
+                <select id="presence">
+                  <option value="adaptive">自适应 (adaptive)</option>
+                  <option value="close">亲近 (close)</option>
+                  <option value="distant">疏离 (distant)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">象征角色 (Symbolic Role)</label>
+                <select id="symbolicRole">
+                  <option value="guide">引导者 (guide)</option>
+                  <option value="mirror">镜像 (mirror)</option>
+                  <option value="challenger">挑战者 (challenger)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模块 2: Engine Binding -->
+          <div class="module-header" onclick="toggleModule('engine')">
+            <h3><span>⚙️</span> 模块二：引擎绑定 (Engine Binding)</h3>
+            <span class="badge">核心</span>
+          </div>
+          <div class="module-content" id="module-engine">
+            <div class="form-label" style="margin-bottom: var(--space-md);">驱动核心权重 (Drive Core Weights)</div>
+            
+            <div class="form-group">
+              <div class="slider-group">
+                <span style="width: 100px; font-size: 13px;">情感 (emotional)</span>
+                <input type="range" id="weightEmotional" min="0" max="1" step="0.1" value="0.3" oninput="updateSliderValue(this)" />
+                <span class="slider-value">0.3</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <div class="slider-group">
+                <span style="width: 100px; font-size: 13px;">想象 (imaginal)</span>
+                <input type="range" id="weightImaginal" min="0" max="1" step="0.1" value="0.3" oninput="updateSliderValue(this)" />
+                <span class="slider-value">0.3</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <div class="slider-group">
+                <span style="width: 100px; font-size: 13px;">身体 (somatic)</span>
+                <input type="range" id="weightSomatic" min="0" max="1" step="0.1" value="0.2" oninput="updateSliderValue(this)" />
+                <span class="slider-value">0.2</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <div class="slider-group">
+                <span style="width: 100px; font-size: 13px;">权力 (power)</span>
+                <input type="range" id="weightPower" min="0" max="1" step="0.1" value="0.2" oninput="updateSliderValue(this)" />
+                <span class="slider-value">0.2</span>
+              </div>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="form-label" style="margin-bottom: var(--space-md);">边界配置 (Boundary Profile)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">接近速度</label>
+                <select id="approachSpeed">
+                  <option value="adaptive">自适应 (adaptive)</option>
+                  <option value="slow">缓慢 (slow)</option>
+                  <option value="fast">快速 (fast)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">同意敏感度</label>
+                <select id="consentSensitivity">
+                  <option value="high">高 (high)</option>
+                  <option value="medium">中 (medium)</option>
+                  <option value="low">低 (low)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模块 3: Reaction Rules -->
+          <div class="module-header" onclick="toggleModule('reaction')">
+            <h3><span>🔄</span> 模块三：反应规则 (Reaction Rules)</h3>
+            <span class="badge">行为</span>
+          </div>
+          <div class="module-content" id="module-reaction">
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">对犹豫 (on_hesitation)</label>
+                <select id="onHesitation">
+                  <option value="soften">软化 (soften)</option>
+                  <option value="wait">等待 (wait)</option>
+                  <option value="reassure">安抚 (reassure)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">对主动 (on_initiative)</label>
+                <select id="onInitiative">
+                  <option value="match">匹配 (match)</option>
+                  <option value="resist">抵抗 (resist)</option>
+                  <option value="escalate">升级 (escalate)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">对退缩 (on_withdrawal)</label>
+                <select id="onWithdrawal">
+                  <option value="pause">暂停 (pause)</option>
+                  <option value="mirror">镜像 (mirror)</option>
+                  <option value="invite_back">邀回 (invite_back)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模块 4: Tension Curve -->
+          <div class="module-header" onclick="toggleModule('tension')">
+            <h3><span>📈</span> 模块四：张力曲线 (Tension Curve)</h3>
+            <span class="badge">节奏</span>
+          </div>
+          <div class="module-content" id="module-tension">
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">构建方式 (build)</label>
+                <select id="tensionBuild">
+                  <option value="gradual">渐进 (gradual)</option>
+                  <option value="sudden">突然 (sudden)</option>
+                  <option value="wave">波浪 (wave)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">峰值延迟 (peak_delay)</label>
+                <select id="peakDelay">
+                  <option value="high">高 (high)</option>
+                  <option value="medium">中 (medium)</option>
+                  <option value="low">低 (low)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">释放策略 (release)</label>
+                <select id="releasePolicy">
+                  <option value="partial_only">部分释放 (partial)</option>
+                  <option value="full">完全释放 (full)</option>
+                  <option value="delayed">延迟释放 (delayed)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 模块 5: Data Feedback Hooks -->
+          <div class="module-header" onclick="toggleModule('feedback')">
+            <h3><span>📊</span> 模块五：数据反馈 (Data Feedback Hooks)</h3>
+            <span class="badge">分析</span>
+          </div>
+          <div class="module-content" id="module-feedback">
+            <div class="toggle-group">
+              <span class="toggle-label">记录选择路径 (log_choice_path)</span>
+              <div class="toggle active" id="toggleChoicePath" onclick="toggleSwitch(this)"></div>
+            </div>
+            <div class="toggle-group">
+              <span class="toggle-label">记录停留时间 (log_time_spent)</span>
+              <div class="toggle active" id="toggleTimeSpent" onclick="toggleSwitch(this)"></div>
+            </div>
+            <div class="toggle-group">
+              <span class="toggle-label">记录回退行为 (log_backtrack)</span>
+              <div class="toggle active" id="toggleBacktrack" onclick="toggleSwitch(this)"></div>
+            </div>
+          </div>
+
+          <!-- 操作按钮 -->
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="saveCharacter()">
+              <span>💾</span>
+              <span>保存角色</span>
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm()">
+              <span>🔄</span>
+              <span>重置表单</span>
+            </button>
+            <button class="btn btn-secondary" onclick="loadPreset('guide')">
+              <span>📥</span>
+              <span>加载预设</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：预览 & 角色库 -->
+      <div class="preview-section">
+        <!-- JSON 预览 -->
+        <div class="panel" style="margin-bottom: var(--space-xl);">
+          <h2 class="panel-title">
+            <span>📋</span>
+            <span>JSON 预览</span>
+          </h2>
+          <div class="preview-box" id="jsonPreview">
+            <pre>{}</pre>
+          </div>
+          <div class="btn-group" style="margin-top: var(--space-lg);">
+            <button class="btn btn-secondary" onclick="copyJson()" style="flex: 1;">
+              <span>📋</span>
+              <span>复制 JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 角色库 -->
+        <div class="panel">
+          <h2 class="panel-title">
+            <span>👥</span>
+            <span>角色库</span>
+          </h2>
+          <div class="character-list" id="characterList">
+            <div class="empty-state">
+              <div class="empty-state-icon">🎭</div>
+              <p>还没有角色</p>
+              <p style="font-size: 12px;">创建你的第一个虚拟角色</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- 预设角色标签页 -->
+    <div class="tab-page" id="tab-gallery">
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- 由 JS 动态填充 -->
+      </div>
+    </div>
+
+    <!-- 我的角色标签页 -->
+    <div class="tab-page" id="tab-library">
+      <div class="gallery-grid" id="libraryGrid">
+        <div class="empty-state" style="grid-column: 1 / -1; padding: 80px 0;">
+          <div class="empty-state-icon">📚</div>
+          <p>还没有保存的角色</p>
+          <p style="font-size: 13px; color: var(--text-muted);">在角色工坊中创建并保存角色后，它们会出现在这里</p>
+          <button class="gallery-btn primary" style="margin-top: 16px;" onclick="switchPageTab('editor')">去创建角色</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // 状态管理
+    // ============================================
+    let characters = [];
+    let selectedCharacterId = null;
+    let currentPageTab = 'editor';
+
+    // ============================================
+    // 预设角色数据
+    // ============================================
+    const presetCharacters = [
+      {
+        character_id: "calm_guardian",
+        name: "沉静守护者",
+        emoji: "🌙",
+        description: "温柔而坚定，擅长在混乱中提供安全感",
+        surface_identity: { tone: "calm", presence: "close", symbolic_role: "guide" },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.8, imaginal: 0.5, somatic: 0.3, power_dynamic: 0.2 },
+          boundary_profile: { approach_speed: "slow", consent_sensitivity: "high" }
+        },
+        reaction_rules: { on_hesitation: "reassure", on_initiative: "match", on_withdrawal: "pause" },
+        tension_curve: { build: "gradual", peak_delay: "high", release_policy: "partial_only" },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true },
+        tags: ["温柔", "守护", "安全感"]
+      },
+      {
+        character_id: "playful_trickster",
+        name: "戏谑挑逗者",
+        emoji: "😏",
+        description: "充满活力和不可预测性，喜欢打破常规",
+        surface_identity: { tone: "teasing", presence: "adaptive", symbolic_role: "challenger" },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.4, imaginal: 0.7, somatic: 0.6, power_dynamic: 0.5 },
+          boundary_profile: { approach_speed: "fast", consent_sensitivity: "medium" }
+        },
+        reaction_rules: { on_hesitation: "soften", on_initiative: "escalate", on_withdrawal: "invite_back" },
+        tension_curve: { build: "sudden", peak_delay: "low", release_policy: "full" },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true },
+        tags: ["活泼", "挑逗", "不可预测"]
+      },
+      {
+        character_id: "assertive_mentor",
+        name: "权威导师",
+        emoji: "⚔️",
+        description: "自信而主导，有明确的方向感",
+        surface_identity: { tone: "assertive", presence: "close", symbolic_role: "guide" },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.5, imaginal: 0.4, somatic: 0.4, power_dynamic: 0.9 },
+          boundary_profile: { approach_speed: "adaptive", consent_sensitivity: "medium" }
+        },
+        reaction_rules: { on_hesitation: "wait", on_initiative: "resist", on_withdrawal: "mirror" },
+        tension_curve: { build: "gradual", peak_delay: "medium", release_policy: "controlled" },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: false },
+        tags: ["自信", "主导", "导师"]
+      },
+      {
+        character_id: "mysterious_mirror",
+        name: "神秘镜像",
+        emoji: "🔮",
+        description: "反射你的内心，让你看见不曾注意的自己",
+        surface_identity: { tone: "calm", presence: "distant", symbolic_role: "mirror" },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.7, imaginal: 0.9, somatic: 0.2, power_dynamic: 0.3 },
+          boundary_profile: { approach_speed: "slow", consent_sensitivity: "high" }
+        },
+        reaction_rules: { on_hesitation: "wait", on_initiative: "match", on_withdrawal: "mirror" },
+        tension_curve: { build: "gradual", peak_delay: "high", release_policy: "partial_only" },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true },
+        tags: ["神秘", "洞察", "反射"]
+      },
+      {
+        character_id: "warm_explorer",
+        name: "温暖探索者",
+        emoji: "🌸",
+        description: "好奇心旺盛，喜欢与你一起发现新世界",
+        surface_identity: { tone: "teasing", presence: "close", symbolic_role: "challenger" },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.6, imaginal: 0.8, somatic: 0.5, power_dynamic: 0.4 },
+          boundary_profile: { approach_speed: "adaptive", consent_sensitivity: "high" }
+        },
+        reaction_rules: { on_hesitation: "reassure", on_initiative: "escalate", on_withdrawal: "invite_back" },
+        tension_curve: { build: "sudden", peak_delay: "medium", release_policy: "full" },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true },
+        tags: ["好奇", "温暖", "冒险"]
+      },
+      {
+        character_id: "silent_observer",
+        name: "沉默观察者",
+        emoji: "👁️",
+        description: "静静地注视，在关键时刻给予最精准的回应",
+        surface_identity: { tone: "calm", presence: "distant", symbolic_role: "guide" },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.3, imaginal: 0.6, somatic: 0.4, power_dynamic: 0.7 },
+          boundary_profile: { approach_speed: "slow", consent_sensitivity: "medium" }
+        },
+        reaction_rules: { on_hesitation: "wait", on_initiative: "match", on_withdrawal: "pause" },
+        tension_curve: { build: "gradual", peak_delay: "high", release_policy: "controlled" },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: false, log_backtrack: true },
+        tags: ["沉默", "观察", "精准"]
+      }
+    ];
+
+    // ============================================
+    // 标签页切换
+    // ============================================
+    function switchPageTab(tabId) {
+      currentPageTab = tabId;
+      
+      // 更新按钮状态
+      document.querySelectorAll('.page-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(
+          tabId === 'editor' ? '角色工坊' : tabId === 'gallery' ? '预设角色' : '我的角色'
+        ));
+      });
+      
+      // 更新内容显示
+      document.querySelectorAll('.tab-page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById('tab-' + tabId).classList.add('active');
+      
+      // 加载对应内容
+      if (tabId === 'gallery') {
+        renderGallery();
+      } else if (tabId === 'library') {
+        renderLibrary();
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = presetCharacters.map(char => `
+        <div class="gallery-card">
+          <div class="gallery-card-header">
+            <div class="gallery-avatar">${char.emoji}</div>
+            <div class="gallery-info">
+              <h3>${char.name}</h3>
+              <p>${char.description}</p>
+            </div>
+          </div>
+          <div class="gallery-card-body">
+            <div class="gallery-stats">
+              <div class="gallery-stat">
+                <div class="gallery-stat-label">情感驱动</div>
+                <div class="gallery-stat-bar"><div class="gallery-stat-fill" style="width: ${char.engine_binding.drive_core_weights.emotional * 100}%"></div></div>
+              </div>
+              <div class="gallery-stat">
+                <div class="gallery-stat-label">想象驱动</div>
+                <div class="gallery-stat-bar"><div class="gallery-stat-fill" style="width: ${char.engine_binding.drive_core_weights.imaginal * 100}%"></div></div>
+              </div>
+              <div class="gallery-stat">
+                <div class="gallery-stat-label">感官驱动</div>
+                <div class="gallery-stat-bar"><div class="gallery-stat-fill" style="width: ${char.engine_binding.drive_core_weights.somatic * 100}%"></div></div>
+              </div>
+              <div class="gallery-stat">
+                <div class="gallery-stat-label">权力动态</div>
+                <div class="gallery-stat-bar"><div class="gallery-stat-fill" style="width: ${char.engine_binding.drive_core_weights.power_dynamic * 100}%"></div></div>
+              </div>
+            </div>
+            <div class="gallery-tags">
+              ${char.tags.map(t => `<span class="gallery-tag">${t}</span>`).join('')}
+            </div>
+            <div class="gallery-actions">
+              <button class="gallery-btn" onclick="viewPresetDetail('${char.character_id}')">查看详情</button>
+              <button class="gallery-btn primary" onclick="usePreset('${char.character_id}')">使用此角色</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById('libraryGrid');
+      if (characters.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1; padding: 80px 0;">
+            <div class="empty-state-icon">📚</div>
+            <p>还没有保存的角色</p>
+            <p style="font-size: 13px; color: var(--text-muted);">在角色工坊中创建并保存角色后，它们会出现在这里</p>
+            <button class="gallery-btn primary" style="margin-top: 16px;" onclick="switchPageTab('editor')">去创建角色</button>
+          </div>
+        `;
+        return;
+      }
+      
+      grid.innerHTML = characters.map(char => `
+        <div class="gallery-card">
+          <div class="gallery-card-header">
+            <div class="gallery-avatar">👤</div>
+            <div class="gallery-info">
+              <h3>${char.character_id}</h3>
+              <p>${char.surface_identity.tone} · ${char.surface_identity.symbolic_role}</p>
+            </div>
+          </div>
+          <div class="gallery-card-body">
+            <div class="gallery-stats">
+              <div class="gallery-stat">
+                <div class="gallery-stat-label">情感驱动</div>
+                <div class="gallery-stat-bar"><div class="gallery-stat-fill" style="width: ${char.engine_binding.drive_core_weights.emotional * 100}%"></div></div>
+              </div>
+              <div class="gallery-stat">
+                <div class="gallery-stat-label">权力动态</div>
+                <div class="gallery-stat-bar"><div class="gallery-stat-fill" style="width: ${char.engine_binding.drive_core_weights.power_dynamic * 100}%"></div></div>
+              </div>
+            </div>
+            <div class="gallery-actions">
+              <button class="gallery-btn" onclick="loadCharacter('${char.character_id}')">编辑</button>
+              <button class="gallery-btn" onclick="deleteCharacter('${char.character_id}')">删除</button>
+              <button class="gallery-btn primary" onclick="exportCharacterJson('${char.character_id}')">导出</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function viewPresetDetail(charId) {
+      const char = presetCharacters.find(c => c.character_id === charId);
+      if (!char) return;
+      alert('角色详情:\n\n' + JSON.stringify(char, null, 2));
+    }
+
+    function usePreset(charId) {
+      const char = presetCharacters.find(c => c.character_id === charId);
+      if (!char) return;
+      
+      // 复制角色数据到编辑器
+      document.getElementById('characterId').value = char.character_id + '_copy';
+      document.getElementById('tone').value = char.surface_identity.tone;
+      document.getElementById('presence').value = char.surface_identity.presence;
+      document.getElementById('symbolicRole').value = char.surface_identity.symbolic_role;
+      
+      document.getElementById('weightEmotional').value = char.engine_binding.drive_core_weights.emotional;
+      document.getElementById('weightImaginal').value = char.engine_binding.drive_core_weights.imaginal;
+      document.getElementById('weightSomatic').value = char.engine_binding.drive_core_weights.somatic;
+      document.getElementById('weightPower').value = char.engine_binding.drive_core_weights.power_dynamic;
+      
+      // 更新滑块显示值
+      document.querySelectorAll('.slider-input').forEach(slider => {
+        const valueSpan = slider.nextElementSibling;
+        if (valueSpan) valueSpan.textContent = slider.value;
+      });
+      
+      // 切换到编辑器标签页
+      switchPageTab('editor');
+      updateJsonPreview();
+      toast(`已加载预设角色「${char.name}」到编辑器`, 'success');
+    }
+
+    function exportCharacterJson(charId) {
+      const char = characters.find(c => c.character_id === charId);
+      if (!char) return;
+      
+      const dataStr = JSON.stringify(char, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${charId}.json`;
+      a.click();
+      toast('角色已导出');
+    }
+
+    // ============================================
+    // 工具函数
+    // ============================================
+    function updateSliderValue(slider) {
+      const valueSpan = slider.nextElementSibling;
+      valueSpan.textContent = slider.value;
+      updateJsonPreview();
+    }
+
+    function toggleSwitch(el) {
+      el.classList.toggle('active');
+      updateJsonPreview();
+    }
+
+    function toggleModule(moduleId) {
+      const content = document.getElementById(`module-${moduleId}`);
+      if (content) {
+        content.style.display = content.style.display === 'none' ? 'block' : 'none';
+      }
+    }
+
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // ============================================
+    // 构建角色对象
+    // ============================================
+    function buildCharacterObject() {
+      return {
+        character_id: document.getElementById('characterId').value || 'unnamed_character',
+        surface_identity: {
+          tone: document.getElementById('tone').value,
+          presence: document.getElementById('presence').value,
+          symbolic_role: document.getElementById('symbolicRole').value
+        },
+        engine_binding: {
+          drive_core_weights: {
+            emotional: parseFloat(document.getElementById('weightEmotional').value),
+            imaginal: parseFloat(document.getElementById('weightImaginal').value),
+            somatic: parseFloat(document.getElementById('weightSomatic').value),
+            power_dynamic: parseFloat(document.getElementById('weightPower').value)
+          },
+          boundary_profile: {
+            approach_speed: document.getElementById('approachSpeed').value,
+            consent_sensitivity: document.getElementById('consentSensitivity').value
+          }
+        },
+        reaction_rules: {
+          on_hesitation: document.getElementById('onHesitation').value,
+          on_initiative: document.getElementById('onInitiative').value,
+          on_withdrawal: document.getElementById('onWithdrawal').value
+        },
+        tension_curve: {
+          build: document.getElementById('tensionBuild').value,
+          peak_delay: document.getElementById('peakDelay').value,
+          release_policy: document.getElementById('releasePolicy').value
+        },
+        data_feedback_hooks: {
+          log_choice_path: document.getElementById('toggleChoicePath').classList.contains('active'),
+          log_time_spent: document.getElementById('toggleTimeSpent').classList.contains('active'),
+          log_backtrack: document.getElementById('toggleBacktrack').classList.contains('active')
+        }
+      };
+    }
+
+    // ============================================
+    // JSON 预览
+    // ============================================
+    function updateJsonPreview() {
+      const obj = buildCharacterObject();
+      const preview = document.getElementById('jsonPreview');
+      
+      // 语法高亮
+      const json = JSON.stringify(obj, null, 2);
+      const highlighted = json
+        .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+        .replace(/: "([^"]+)"/g, ': <span class="string">"$1"</span>')
+        .replace(/: ([\d.]+)/g, ': <span class="number">$1</span>')
+        .replace(/: (true|false)/g, ': <span class="boolean">$1</span>');
+      
+      preview.innerHTML = `<pre>${highlighted}</pre>`;
+    }
+
+    // ============================================
+    // 保存角色
+    // ============================================
+    function saveCharacter() {
+      const character = buildCharacterObject();
+      
+      if (!character.character_id || character.character_id === 'unnamed_character') {
+        toast('请填写角色 ID', 'error');
+        return;
+      }
+      
+      // 检查是否已存在
+      const existingIndex = characters.findIndex(c => c.character_id === character.character_id);
+      if (existingIndex >= 0) {
+        characters[existingIndex] = character;
+        toast('角色已更新', 'success');
+      } else {
+        characters.push(character);
+        toast('角色已保存', 'success');
+      }
+      
+      // 保存到 localStorage
+      localStorage.setItem('px_characters', JSON.stringify(characters));
+      
+      renderCharacterList();
+    }
+
+    // ============================================
+    // 渲染角色列表
+    // ============================================
+    function renderCharacterList() {
+      const list = document.getElementById('characterList');
+      
+      if (characters.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🎭</div>
+            <p>还没有角色</p>
+            <p style="font-size: 12px;">创建你的第一个虚拟角色</p>
+          </div>
+        `;
+        return;
+      }
+      
+      list.innerHTML = characters.map(c => `
+        <div class="character-card ${selectedCharacterId === c.character_id ? 'selected' : ''}" 
+             onclick="loadCharacter('${c.character_id}')">
+          <div class="character-card-header">
+            <span class="character-name">${c.character_id}</span>
+            <span class="character-role">${c.surface_identity.symbolic_role}</span>
+          </div>
+          <div class="character-meta">
+            <span>🎭 ${c.surface_identity.tone}</span>
+            <span>📏 ${c.engine_binding.boundary_profile.approach_speed}</span>
+            <span>📈 ${c.tension_curve.build}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // 加载角色
+    // ============================================
+    function loadCharacter(id) {
+      const character = characters.find(c => c.character_id === id);
+      if (!character) return;
+      
+      selectedCharacterId = id;
+      
+      // 填充表单
+      document.getElementById('characterId').value = character.character_id;
+      document.getElementById('tone').value = character.surface_identity.tone;
+      document.getElementById('presence').value = character.surface_identity.presence;
+      document.getElementById('symbolicRole').value = character.surface_identity.symbolic_role;
+      
+      document.getElementById('weightEmotional').value = character.engine_binding.drive_core_weights.emotional;
+      document.getElementById('weightImaginal').value = character.engine_binding.drive_core_weights.imaginal;
+      document.getElementById('weightSomatic').value = character.engine_binding.drive_core_weights.somatic;
+      document.getElementById('weightPower').value = character.engine_binding.drive_core_weights.power_dynamic;
+      
+      document.getElementById('approachSpeed').value = character.engine_binding.boundary_profile.approach_speed;
+      document.getElementById('consentSensitivity').value = character.engine_binding.boundary_profile.consent_sensitivity;
+      
+      document.getElementById('onHesitation').value = character.reaction_rules.on_hesitation;
+      document.getElementById('onInitiative').value = character.reaction_rules.on_initiative;
+      document.getElementById('onWithdrawal').value = character.reaction_rules.on_withdrawal;
+      
+      document.getElementById('tensionBuild').value = character.tension_curve.build;
+      document.getElementById('peakDelay').value = character.tension_curve.peak_delay;
+      document.getElementById('releasePolicy').value = character.tension_curve.release_policy;
+      
+      // 更新开关状态
+      const toggleCP = document.getElementById('toggleChoicePath');
+      const toggleTS = document.getElementById('toggleTimeSpent');
+      const toggleBT = document.getElementById('toggleBacktrack');
+      
+      toggleCP.classList.toggle('active', character.data_feedback_hooks.log_choice_path);
+      toggleTS.classList.toggle('active', character.data_feedback_hooks.log_time_spent);
+      toggleBT.classList.toggle('active', character.data_feedback_hooks.log_backtrack);
+      
+      // 更新滑块显示值
+      document.querySelectorAll('input[type="range"]').forEach(slider => {
+        updateSliderValue(slider);
+      });
+      
+      updateJsonPreview();
+      renderCharacterList();
+      
+      toast('已加载角色', 'success');
+    }
+
+    // ============================================
+    // 预设角色
+    // ============================================
+    const presets = {
+      guide: {
+        character_id: 'gentle_guide',
+        surface_identity: { tone: 'calm', presence: 'adaptive', symbolic_role: 'guide' },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.5, imaginal: 0.3, somatic: 0.1, power_dynamic: 0.1 },
+          boundary_profile: { approach_speed: 'slow', consent_sensitivity: 'high' }
+        },
+        reaction_rules: { on_hesitation: 'soften', on_initiative: 'match', on_withdrawal: 'pause' },
+        tension_curve: { build: 'gradual', peak_delay: 'high', release_policy: 'partial_only' },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true }
+      },
+      challenger: {
+        character_id: 'bold_challenger',
+        surface_identity: { tone: 'assertive', presence: 'close', symbolic_role: 'challenger' },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.2, imaginal: 0.3, somatic: 0.2, power_dynamic: 0.3 },
+          boundary_profile: { approach_speed: 'adaptive', consent_sensitivity: 'medium' }
+        },
+        reaction_rules: { on_hesitation: 'wait', on_initiative: 'escalate', on_withdrawal: 'invite_back' },
+        tension_curve: { build: 'wave', peak_delay: 'medium', release_policy: 'delayed' },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true }
+      },
+      mirror: {
+        character_id: 'silent_mirror',
+        surface_identity: { tone: 'calm', presence: 'distant', symbolic_role: 'mirror' },
+        engine_binding: {
+          drive_core_weights: { emotional: 0.4, imaginal: 0.4, somatic: 0.1, power_dynamic: 0.1 },
+          boundary_profile: { approach_speed: 'slow', consent_sensitivity: 'high' }
+        },
+        reaction_rules: { on_hesitation: 'reassure', on_initiative: 'match', on_withdrawal: 'mirror' },
+        tension_curve: { build: 'gradual', peak_delay: 'high', release_policy: 'partial_only' },
+        data_feedback_hooks: { log_choice_path: true, log_time_spent: true, log_backtrack: true }
+      }
+    };
+
+    function loadPreset(type) {
+      const preset = presets[type];
+      if (!preset) return;
+      
+      // 添加到 characters 并加载
+      const existingIndex = characters.findIndex(c => c.character_id === preset.character_id);
+      if (existingIndex < 0) {
+        characters.push(preset);
+        localStorage.setItem('px_characters', JSON.stringify(characters));
+      }
+      
+      loadCharacter(preset.character_id);
+      toast(`已加载预设：${preset.character_id}`, 'success');
+    }
+
+    // ============================================
+    // 重置表单
+    // ============================================
+    function resetForm() {
+      document.getElementById('characterId').value = '';
+      document.getElementById('tone').value = 'calm';
+      document.getElementById('presence').value = 'adaptive';
+      document.getElementById('symbolicRole').value = 'guide';
+      
+      document.getElementById('weightEmotional').value = 0.3;
+      document.getElementById('weightImaginal').value = 0.3;
+      document.getElementById('weightSomatic').value = 0.2;
+      document.getElementById('weightPower').value = 0.2;
+      
+      document.getElementById('approachSpeed').value = 'adaptive';
+      document.getElementById('consentSensitivity').value = 'high';
+      
+      document.getElementById('onHesitation').value = 'soften';
+      document.getElementById('onInitiative').value = 'match';
+      document.getElementById('onWithdrawal').value = 'pause';
+      
+      document.getElementById('tensionBuild').value = 'gradual';
+      document.getElementById('peakDelay').value = 'high';
+      document.getElementById('releasePolicy').value = 'partial_only';
+      
+      document.querySelectorAll('.toggle').forEach(t => t.classList.add('active'));
+      document.querySelectorAll('input[type="range"]').forEach(s => updateSliderValue(s));
+      
+      selectedCharacterId = null;
+      updateJsonPreview();
+      renderCharacterList();
+      
+      toast('表单已重置');
+    }
+
+    // ============================================
+    // 复制 JSON
+    // ============================================
+    function copyJson() {
+      const obj = buildCharacterObject();
+      const json = JSON.stringify(obj, null, 2);
+      
+      navigator.clipboard.writeText(json).then(() => {
+        toast('JSON 已复制到剪贴板', 'success');
+      }).catch(() => {
+        toast('复制失败，请手动复制', 'error');
+      });
+    }
+
+    // ============================================
+    // 初始化
+    // ============================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 加载保存的角色
+      const saved = localStorage.getItem('px_characters');
+      if (saved) {
+        try {
+          characters = JSON.parse(saved);
+        } catch (e) {
+          characters = [];
+        }
+      }
+      
+      // 监听表单变化
+      document.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('change', updateJsonPreview);
+        el.addEventListener('input', updateJsonPreview);
+      });
+      
+      updateJsonPreview();
+      renderCharacterList();
+    });
+  </script>
+</body>
+</html>
+

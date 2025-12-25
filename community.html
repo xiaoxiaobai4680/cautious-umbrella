@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>社区 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-dark: #2A223D;
+      --primary-deep: #1a1528;
+      --accent-rose: #B56A7A;
+      --accent-rose-hover: #c47a8a;
+      --highlight-ivory: #F4F1ED;
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --text-muted: rgba(244, 241, 237, 0.6);
+      --border: rgba(244, 241, 237, 0.1);
+      --border-hover: rgba(244, 241, 237, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42, 34, 61, 0.4) 0%, transparent 50%),
+        linear-gradient(180deg, var(--primary-deep) 0%, #0f0d18 100%);
+      z-index: -1;
+    }
+
+    /* 导航 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(26, 21, 40, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .nav {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--highlight-ivory);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .nav-tab:hover {
+      color: var(--highlight-ivory);
+    }
+
+    .nav-tab.active {
+      background: rgba(181, 106, 122, 0.2);
+      color: var(--highlight-ivory);
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(244, 241, 237, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 8px 16px;
+      width: 280px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .btn-primary {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-rose-hover);
+    }
+
+    /* 主容器 */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 240px 1fr 300px;
+      gap: 24px;
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      position: sticky;
+      top: 80px;
+      height: fit-content;
+    }
+
+    .sidebar-section {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .filter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-item:hover {
+      background: rgba(244, 241, 237, 0.05);
+    }
+
+    .filter-item.active {
+      background: rgba(181, 106, 122, 0.15);
+      color: var(--highlight-ivory);
+    }
+
+    .filter-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(244, 241, 237, 0.1);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: rgba(244, 241, 237, 0.06);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tag:hover, .tag.active {
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.1);
+    }
+
+    /* 内容区域 */
+    .content-area {
+      min-width: 0;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .content-title {
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .sort-options {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sort-btn {
+      padding: 6px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sort-btn:hover, .sort-btn.active {
+      border-color: var(--accent-rose);
+      color: var(--highlight-ivory);
+    }
+
+    /* 内容卡片 */
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .content-card {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .content-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(181, 106, 122, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .card-author {
+      flex: 1;
+    }
+
+    .author-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .author-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      background: rgba(111, 168, 161, 0.2);
+      color: var(--safe-green);
+    }
+
+    .card-badge.hot {
+      background: rgba(181, 106, 122, 0.2);
+      color: var(--accent-rose);
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-preview {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-tag {
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(244, 241, 237, 0.06);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .card-stat {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .card-stat:hover {
+      color: var(--accent-rose);
+    }
+
+    .card-stat.liked {
+      color: var(--accent-rose);
+    }
+
+    .card-stat.favorited {
+      color: var(--warn-amber);
+    }
+
+    /* 右侧栏 */
+    .right-sidebar {
+      position: sticky;
+      top: 80px;
+      height: fit-content;
+    }
+
+    .trending-section {
+      background: rgba(244, 241, 237, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .trending-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trending-item {
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .trending-item:hover {
+      background: rgba(244, 241, 237, 0.05);
+    }
+
+    .trending-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(181, 106, 122, 0.2);
+      color: var(--accent-rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .trending-rank.top {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    .trending-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .trending-name {
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .trending-stats {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 推荐用户 */
+    .user-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .user-item:hover {
+      background: rgba(244, 241, 237, 0.05);
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(181, 106, 122, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .user-bio {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .follow-btn {
+      padding: 6px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--accent-rose);
+      background: transparent;
+      color: var(--accent-rose);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .follow-btn:hover {
+      background: var(--accent-rose);
+      color: white;
+    }
+
+    /* 发布模态框 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(244, 241, 237, 0.1);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(244, 241, 237, 0.2);
+      color: var(--highlight-ivory);
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.06);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+    }
+
+    .form-group textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .visibility-options {
+      display: flex;
+      gap: 12px;
+    }
+
+    .visibility-option {
+      flex: 1;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.04);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .visibility-option:hover {
+      border-color: var(--border-hover);
+    }
+
+    .visibility-option.selected {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.1);
+    }
+
+    .visibility-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .visibility-label {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .visibility-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* 详情模态框 */
+    .detail-modal {
+      max-width: 800px;
+    }
+
+    .detail-content {
+      white-space: pre-wrap;
+      line-height: 1.8;
+      font-size: 15px;
+      margin-bottom: 24px;
+      padding: 20px;
+      background: rgba(244, 241, 237, 0.04);
+      border-radius: 12px;
+    }
+
+    .comment-section {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    .comment-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .comment-input {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .comment-input textarea {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.06);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 60px;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 12px;
+    }
+
+    .comment-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(181, 106, 122, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .comment-body {
+      flex: 1;
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .comment-author {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .comment-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .comment-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(42, 34, 61, 0.95);
+      border: 1px solid var(--border);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      z-index: 300;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success { border-color: var(--safe-green); color: var(--safe-green); }
+    .toast.error { border-color: var(--warn-amber); color: var(--warn-amber); }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      color: var(--highlight-ivory);
+      margin-bottom: 8px;
+    }
+
+    /* 响应式 */
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .right-sidebar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .search-box {
+        width: 100%;
+      }
+      .nav-tabs {
+        width: 100%;
+        overflow-x: auto;
+        justify-content: center;
+      }
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <!-- 演示模式横幅 -->
+  <div id="demoBanner" style="
+    display: none;
+    background: linear-gradient(90deg, rgba(124, 93, 255, 0.15), rgba(181, 106, 122, 0.15));
+    border-bottom: 1px solid rgba(124, 93, 255, 0.3);
+    padding: 12px 24px;
+    text-align: center;
+    font-size: 13px;
+    color: #a699ff;
+  ">
+    🎭 <strong>演示模式</strong> — 当前显示的是模拟数据，实际社区功能需要后端支持。
+    <button onclick="this.parentElement.style.display='none'" style="
+      margin-left: 16px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: inherit;
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    ">关闭</button>
+  </div>
+
+  <header>
+    <nav class="nav">
+      <div class="nav-left">
+        <span class="logo">Mirror Desire</span>
+        <div class="nav-tabs">
+          <button class="nav-tab active" onclick="switchFeed('discover')">🔍 发现</button>
+          <button class="nav-tab" onclick="switchFeed('following')">👥 关注</button>
+          <button class="nav-tab" onclick="switchFeed('hot')">🔥 热门</button>
+          <button class="nav-tab" onclick="switchFeed('new')">✨ 最新</button>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="搜索剧本、角色、标签..." oninput="handleSearch()" />
+        </div>
+        <button class="btn btn-primary" onclick="openPublishModal()">➕ 发布</button>
+        <a href="./archive.html" class="btn">📁 我的档案</a>
+        <a href="./app.html" class="btn">🏠</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="main-container">
+    <!-- 左侧栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">📂 分类</div>
+        <div class="filter-list">
+          <div class="filter-item active" onclick="filterByCategory('all')">
+            <span>📚</span> 全部
+            <span class="filter-count" id="countAll">0</span>
+          </div>
+          <div class="filter-item" onclick="filterByCategory('story')">
+            <span>📖</span> 剧本
+            <span class="filter-count" id="countStory">0</span>
+          </div>
+          <div class="filter-item" onclick="filterByCategory('character')">
+            <span>👤</span> 角色
+            <span class="filter-count" id="countCharacter">0</span>
+          </div>
+          <div class="filter-item" onclick="filterByCategory('scenario')">
+            <span>🎬</span> 情境
+            <span class="filter-count" id="countScenario">0</span>
+          </div>
+          <div class="filter-item" onclick="filterByCategory('fragment')">
+            <span>🧩</span> 片段
+            <span class="filter-count" id="countFragment">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">🏷️ 热门标签</div>
+        <div class="tag-cloud" id="tagCloud">
+          <!-- 标签将在这里渲染 -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="content-area">
+      <div class="content-header">
+        <h2 class="content-title" id="feedTitle">🔍 发现</h2>
+        <div class="sort-options">
+          <button class="sort-btn active" onclick="sortBy('hot')">🔥 热度</button>
+          <button class="sort-btn" onclick="sortBy('new')">⏰ 最新</button>
+          <button class="sort-btn" onclick="sortBy('likes')">❤️ 最多点赞</button>
+        </div>
+      </div>
+
+      <div class="content-grid" id="contentGrid">
+        <!-- 内容卡片将在这里渲染 -->
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">暂无内容</div>
+        <p>成为第一个分享者吧！</p>
+        <button class="btn btn-primary" onclick="openPublishModal()" style="margin-top: 16px;">➕ 发布内容</button>
+      </div>
+    </main>
+
+    <!-- 右侧栏 -->
+    <aside class="right-sidebar">
+      <div class="trending-section">
+        <div class="trending-title">🔥 热门榜单</div>
+        <div class="trending-list" id="trendingList">
+          <!-- 热门列表将在这里渲染 -->
+        </div>
+      </div>
+
+      <div class="trending-section">
+        <div class="trending-title">✨ 推荐创作者</div>
+        <div id="recommendedUsers">
+          <!-- 推荐用户将在这里渲染 -->
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 发布模态框 -->
+  <div class="modal-overlay" id="publishModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📝 发布内容</h3>
+        <button class="modal-close" onclick="closePublishModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>标题 *</label>
+          <input type="text" id="publishTitle" placeholder="给你的作品起个名字" />
+        </div>
+
+        <div class="form-group">
+          <label>类型 *</label>
+          <select id="publishType">
+            <option value="story">📖 剧本</option>
+            <option value="character">👤 角色</option>
+            <option value="scenario">🎬 情境</option>
+            <option value="fragment">🧩 片段</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>内容 *</label>
+          <textarea id="publishContent" placeholder="写下你的创作..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>标签（用逗号分隔）</label>
+          <input type="text" id="publishTags" placeholder="例如：浪漫, 悬疑, 办公室" />
+        </div>
+
+        <div class="form-group">
+          <label>可见性</label>
+          <div class="visibility-options">
+            <div class="visibility-option selected" data-visibility="public" onclick="selectVisibility('public')">
+              <div class="visibility-icon">🌐</div>
+              <div class="visibility-label">公开</div>
+              <div class="visibility-desc">所有人可见</div>
+            </div>
+            <div class="visibility-option" data-visibility="anonymous" onclick="selectVisibility('anonymous')">
+              <div class="visibility-icon">🎭</div>
+              <div class="visibility-label">匿名</div>
+              <div class="visibility-desc">隐藏作者信息</div>
+            </div>
+            <div class="visibility-option" data-visibility="private" onclick="selectVisibility('private')">
+              <div class="visibility-icon">🔒</div>
+              <div class="visibility-label">私密</div>
+              <div class="visibility-desc">仅自己可见</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closePublishModal()">取消</button>
+        <button class="btn btn-primary" onclick="publishContent()">📤 发布</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详情模态框 -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal detail-modal">
+      <div class="modal-header">
+        <h3 id="detailTitle">内容详情</h3>
+        <button class="modal-close" onclick="closeDetailModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card-header" style="padding: 0; border: none; margin-bottom: 16px;">
+          <div class="card-avatar" id="detailAvatar">👤</div>
+          <div class="card-author">
+            <div class="author-name" id="detailAuthor">作者</div>
+            <div class="author-meta" id="detailMeta">发布时间</div>
+          </div>
+        </div>
+
+        <div class="detail-content" id="detailContent">
+          <!-- 内容详情 -->
+        </div>
+
+        <div class="card-tags" id="detailTags">
+          <!-- 标签 -->
+        </div>
+
+        <div class="card-footer" style="border: none; padding: 0; margin-bottom: 20px;">
+          <div class="card-stat" id="detailLike" onclick="toggleLike()">
+            ❤️ <span id="detailLikeCount">0</span>
+          </div>
+          <div class="card-stat" id="detailFavorite" onclick="toggleFavorite()">
+            ⭐ <span id="detailFavoriteCount">0</span>
+          </div>
+          <div class="card-stat">
+            💬 <span id="detailCommentCount">0</span>
+          </div>
+          <div class="card-stat" onclick="shareContent()">
+            📤 分享
+          </div>
+        </div>
+
+        <div class="comment-section">
+          <div class="comment-title">💬 评论</div>
+          <div class="comment-input">
+            <textarea id="commentInput" placeholder="写下你的评论..."></textarea>
+            <button class="btn btn-primary" onclick="submitComment()">发送</button>
+          </div>
+          <div class="comment-list" id="commentList">
+            <!-- 评论列表 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================
+    // 数据
+    // ============================================
+    const STORAGE_KEY = 'px_community_data';
+    const IS_DEMO = true; // 社区功能需要后端，目前为演示模式
+
+    // 显示演示横幅
+    document.addEventListener('DOMContentLoaded', () => {
+      if (IS_DEMO) {
+        document.getElementById('demoBanner').style.display = 'block';
+      }
+    });
+    
+    let state = {
+      posts: [],
+      currentFeed: 'discover',
+      currentCategory: 'all',
+      currentSort: 'hot',
+      searchQuery: '',
+      selectedTags: [],
+      currentPostId: null,
+      visibility: 'public',
+      userInteractions: {
+        likes: [],
+        favorites: [],
+        following: []
+      }
+    };
+
+    // 示例数据
+    const samplePosts = [
+      {
+        id: '1',
+        type: 'story',
+        title: '雾港交锋：深夜码头的秘密交易',
+        content: `深夜的西雅图码头，雾气弥漫。远处灯塔的光芒在雾中若隐若现。
+
+你站在一个废弃的仓库前，手里握着一份加密文件。今晚的交易对象是一个神秘的信息贩子，代号"影子"。
+
+"你来得比我预期的早。"身后传来一个低沉的声音。
+
+你转身，看到一个穿着黑色风衣的身影从阴影中走出。他的脸隐藏在帽檐下，看不清表情。
+
+"时间就是金钱。"你回应道，努力让自己的声音听起来平静。
+
+"确实如此。"他走近了几步，"不过在我们开始之前，我需要确认一件事..."`,
+        author: '迷雾行者',
+        avatar: '🌫️',
+        createdAt: new Date(Date.now() - 3600000).toISOString(),
+        tags: ['悬疑', '交易', '码头', '紧张'],
+        likes: 128,
+        favorites: 45,
+        comments: [
+          { author: '夜行者', avatar: '🦉', content: '氛围感拉满！期待后续', time: '30分钟前' },
+          { author: '剧本控', avatar: '📝', content: '这个开场太有电影感了', time: '1小时前' }
+        ],
+        visibility: 'public',
+        isHot: true
+      },
+      {
+        id: '2',
+        type: 'character',
+        title: '温柔的暴风雨 - 角色设定',
+        content: `【角色名称】林晚秋
+【外在特征】28岁，黑色长发常常松散地披在肩上，眼神温柔却带着一丝不易察觉的锐利。习惯穿着简约的深色系服装，手腕上总是戴着一只老式机械表。
+
+【性格特点】
+- 表面温和内敛，实则内心有着极强的掌控欲
+- 善于倾听，能敏锐地捕捉他人的情绪变化
+- 在亲密关系中会展现出完全不同的一面
+
+【核心驱动】
+渴望被完全信任，同时也在寻找一个能接受她全部的人。
+
+【互动风格】
+初期接触时会保持适度的距离，但一旦建立信任，会展现出极强的保护欲和占有欲。`,
+        author: '角色设计师',
+        avatar: '🎭',
+        createdAt: new Date(Date.now() - 7200000).toISOString(),
+        tags: ['角色', '性格设定', '温柔', '掌控'],
+        likes: 89,
+        favorites: 67,
+        comments: [
+          { author: '创作者A', avatar: '✨', content: '这个角色太有层次感了', time: '2小时前' }
+        ],
+        visibility: 'public',
+        isHot: false
+      },
+      {
+        id: '3',
+        type: 'scenario',
+        title: '办公室加班夜',
+        content: `【场景设定】
+某知名广告公司，深夜11点的创意部门。
+
+【环境描述】
+开放式办公区只亮着几盏台灯，咖啡机发出轻微的运转声。落地窗外是城市的夜景，霓虹灯光透过玻璃洒在地板上。
+
+【氛围】
+疲惫但专注，空气中弥漫着咖啡的香气和一丝说不清的暧昧。
+
+【可能的展开】
+- 共同赶一个重要提案
+- 发现彼此不为人知的一面
+- 在深夜的办公室里，平时的界限似乎变得模糊
+
+【适合配对】
+同事关系、上下级关系、竞争对手`,
+        author: '情境设计师',
+        avatar: '🏢',
+        createdAt: new Date(Date.now() - 10800000).toISOString(),
+        tags: ['办公室', '加班', '暧昧', '职场'],
+        likes: 156,
+        favorites: 89,
+        comments: [],
+        visibility: 'public',
+        isHot: true
+      },
+      {
+        id: '4',
+        type: 'fragment',
+        title: '那一瞬间的心跳加速',
+        content: `"你知道吗，"她突然开口，声音很轻，"我一直在等你说这句话。"
+
+空气仿佛凝固了。
+
+我能听到自己的心跳，能感受到她的呼吸就在咫尺之间。
+
+"那你等了多久？"我问，声音比我预想的更沙哑。
+
+她微微扬起嘴角，"从第一次见面开始。"
+
+那一刻，我所有的犹豫和顾虑都烟消云散。`,
+        author: '匿名',
+        avatar: '🎭',
+        createdAt: new Date(Date.now() - 14400000).toISOString(),
+        tags: ['浪漫', '心动', '告白', '片段'],
+        likes: 234,
+        favorites: 112,
+        comments: [
+          { author: '浪漫主义者', avatar: '💕', content: '好甜！', time: '3小时前' },
+          { author: '文字控', avatar: '📖', content: '这个节奏把握得太好了', time: '4小时前' }
+        ],
+        visibility: 'anonymous',
+        isHot: true
+      },
+      {
+        id: '5',
+        type: 'story',
+        title: '深夜便利店的邂逅',
+        content: `凌晨两点的便利店，只有冰柜的嗡嗡声打破寂静。
+
+我拿着一杯热咖啡站在收银台前，等待店员找零。
+
+"这么晚还在工作？"身后传来一个声音。
+
+我转头，看到一个穿着运动服的女生，手里拿着一包薯片和一瓶矿泉水。她的头发还是湿的，应该刚运动完。
+
+"加班。"我简短地回答。
+
+"真巧，"她笑了笑，"我刚跑完步。这个点的城市特别安静，不是吗？"
+
+我看着她，不知道为什么，觉得这个夜晚突然变得不那么无聊了。`,
+        author: '夜猫子',
+        avatar: '🌙',
+        createdAt: new Date(Date.now() - 18000000).toISOString(),
+        tags: ['日常', '邂逅', '便利店', '深夜'],
+        likes: 78,
+        favorites: 34,
+        comments: [],
+        visibility: 'public',
+        isHot: false
+      }
+    ];
+
+    const popularTags = ['浪漫', '悬疑', '办公室', '深夜', '心动', '角色', '暧昧', '告白', '治愈', '张力'];
+
+    // ============================================
+    // 初始化
+    // ============================================
+    function init() {
+      loadData();
+      renderTags();
+      renderContent();
+      renderTrending();
+      renderRecommendedUsers();
+      updateCounts();
+    }
+
+    function loadData() {
+      // 加载本地数据
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const data = JSON.parse(saved);
+        state.posts = data.posts || [];
+        state.userInteractions = data.userInteractions || { likes: [], favorites: [], following: [] };
+      }
+      
+      // 如果没有数据，使用示例数据
+      if (state.posts.length === 0) {
+        state.posts = samplePosts;
+        saveData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        posts: state.posts,
+        userInteractions: state.userInteractions
+      }));
+    }
+
+    // ============================================
+    // 渲染
+    // ============================================
+    function renderTags() {
+      const container = document.getElementById('tagCloud');
+      container.innerHTML = popularTags.map(tag => `
+        <span class="tag ${state.selectedTags.includes(tag) ? 'active' : ''}" onclick="toggleTag('${tag}')">${tag}</span>
+      `).join('');
+    }
+
+    function renderContent() {
+      const container = document.getElementById('contentGrid');
+      const emptyState = document.getElementById('emptyState');
+      
+      let posts = filterPosts();
+      posts = sortPosts(posts);
+      
+      if (posts.length === 0) {
+        container.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      container.innerHTML = posts.map(post => renderCard(post)).join('');
+    }
+
+    function renderCard(post) {
+      const isLiked = state.userInteractions.likes.includes(post.id);
+      const isFavorited = state.userInteractions.favorites.includes(post.id);
+      const typeIcon = { story: '📖', character: '👤', scenario: '🎬', fragment: '🧩' }[post.type] || '📄';
+      
+      return `
+        <div class="content-card" onclick="openDetail('${post.id}')">
+          <div class="card-header">
+            <div class="card-avatar">${post.visibility === 'anonymous' ? '🎭' : post.avatar}</div>
+            <div class="card-author">
+              <div class="author-name">${post.visibility === 'anonymous' ? '匿名用户' : escapeHtml(post.author)}</div>
+              <div class="author-meta">${formatTime(post.createdAt)}</div>
+            </div>
+            ${post.isHot ? '<span class="card-badge hot">🔥 热门</span>' : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-title">${typeIcon} ${escapeHtml(post.title)}</div>
+            <div class="card-preview">${escapeHtml(post.content.slice(0, 150))}...</div>
+            <div class="card-tags">
+              ${post.tags.slice(0, 4).map(t => `<span class="card-tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="card-footer" onclick="event.stopPropagation()">
+            <div class="card-stat ${isLiked ? 'liked' : ''}" onclick="toggleLikeCard('${post.id}', event)">
+              ❤️ ${post.likes}
+            </div>
+            <div class="card-stat ${isFavorited ? 'favorited' : ''}" onclick="toggleFavoriteCard('${post.id}', event)">
+              ⭐ ${post.favorites}
+            </div>
+            <div class="card-stat">
+              💬 ${post.comments?.length || 0}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrending() {
+      const container = document.getElementById('trendingList');
+      const trending = [...state.posts]
+        .sort((a, b) => b.likes - a.likes)
+        .slice(0, 5);
+      
+      container.innerHTML = trending.map((post, index) => `
+        <div class="trending-item" onclick="openDetail('${post.id}')">
+          <div class="trending-rank ${index < 3 ? 'top' : ''}">${index + 1}</div>
+          <div class="trending-info">
+            <div class="trending-name">${escapeHtml(post.title)}</div>
+            <div class="trending-stats">❤️ ${post.likes} · 💬 ${post.comments?.length || 0}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRecommendedUsers() {
+      const container = document.getElementById('recommendedUsers');
+      const users = [
+        { name: '迷雾行者', avatar: '🌫️', bio: '悬疑剧本创作者' },
+        { name: '角色设计师', avatar: '🎭', bio: '专注角色设定' },
+        { name: '情境设计师', avatar: '🏢', bio: '氛围营造专家' },
+        { name: '夜猫子', avatar: '🌙', bio: '日常向创作' }
+      ];
+      
+      container.innerHTML = users.map(user => `
+        <div class="user-item">
+          <div class="user-avatar">${user.avatar}</div>
+          <div class="user-info">
+            <div class="user-name">${user.name}</div>
+            <div class="user-bio">${user.bio}</div>
+          </div>
+          <button class="follow-btn" onclick="toggleFollow('${user.name}')">关注</button>
+        </div>
+      `).join('');
+    }
+
+    function updateCounts() {
+      document.getElementById('countAll').textContent = state.posts.length;
+      document.getElementById('countStory').textContent = state.posts.filter(p => p.type === 'story').length;
+      document.getElementById('countCharacter').textContent = state.posts.filter(p => p.type === 'character').length;
+      document.getElementById('countScenario').textContent = state.posts.filter(p => p.type === 'scenario').length;
+      document.getElementById('countFragment').textContent = state.posts.filter(p => p.type === 'fragment').length;
+    }
+
+    // ============================================
+    // 筛选和排序
+    // ============================================
+    function filterPosts() {
+      return state.posts.filter(post => {
+        // 可见性筛选
+        if (post.visibility === 'private') return false;
+        
+        // 分类筛选
+        if (state.currentCategory !== 'all' && post.type !== state.currentCategory) return false;
+        
+        // 标签筛选
+        if (state.selectedTags.length > 0 && !state.selectedTags.some(t => post.tags.includes(t))) return false;
+        
+        // 搜索筛选
+        if (state.searchQuery) {
+          const query = state.searchQuery.toLowerCase();
+          return post.title.toLowerCase().includes(query) ||
+                 post.content.toLowerCase().includes(query) ||
+                 post.tags.some(t => t.toLowerCase().includes(query));
+        }
+        
+        return true;
+      });
+    }
+
+    function sortPosts(posts) {
+      switch (state.currentSort) {
+        case 'hot':
+          return posts.sort((a, b) => (b.likes + b.favorites * 2) - (a.likes + a.favorites * 2));
+        case 'new':
+          return posts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        case 'likes':
+          return posts.sort((a, b) => b.likes - a.likes);
+        default:
+          return posts;
+      }
+    }
+
+    function switchFeed(feed) {
+      state.currentFeed = feed;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      const titles = {
+        discover: '🔍 发现',
+        following: '👥 关注',
+        hot: '🔥 热门',
+        new: '✨ 最新'
+      };
+      document.getElementById('feedTitle').textContent = titles[feed];
+      
+      if (feed === 'hot') {
+        state.currentSort = 'hot';
+      } else if (feed === 'new') {
+        state.currentSort = 'new';
+      }
+      
+      renderContent();
+    }
+
+    function filterByCategory(category) {
+      state.currentCategory = category;
+      document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+      event.target.classList.add('active');
+      renderContent();
+    }
+
+    function toggleTag(tag) {
+      const index = state.selectedTags.indexOf(tag);
+      if (index === -1) {
+        state.selectedTags.push(tag);
+      } else {
+        state.selectedTags.splice(index, 1);
+      }
+      renderTags();
+      renderContent();
+    }
+
+    function sortBy(sort) {
+      state.currentSort = sort;
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      renderContent();
+    }
+
+    function handleSearch() {
+      state.searchQuery = document.getElementById('searchInput').value;
+      renderContent();
+    }
+
+    // ============================================
+    // 互动
+    // ============================================
+    function toggleLikeCard(id, event) {
+      event.stopPropagation();
+      const index = state.userInteractions.likes.indexOf(id);
+      const post = state.posts.find(p => p.id === id);
+      
+      if (index === -1) {
+        state.userInteractions.likes.push(id);
+        post.likes++;
+      } else {
+        state.userInteractions.likes.splice(index, 1);
+        post.likes--;
+      }
+      
+      saveData();
+      renderContent();
+    }
+
+    function toggleFavoriteCard(id, event) {
+      event.stopPropagation();
+      const index = state.userInteractions.favorites.indexOf(id);
+      const post = state.posts.find(p => p.id === id);
+      
+      if (index === -1) {
+        state.userInteractions.favorites.push(id);
+        post.favorites++;
+        showToast('已添加到收藏', 'success');
+      } else {
+        state.userInteractions.favorites.splice(index, 1);
+        post.favorites--;
+        showToast('已取消收藏');
+      }
+      
+      saveData();
+      renderContent();
+    }
+
+    function toggleFollow(userName) {
+      const index = state.userInteractions.following.indexOf(userName);
+      if (index === -1) {
+        state.userInteractions.following.push(userName);
+        showToast(`已关注 ${userName}`, 'success');
+      } else {
+        state.userInteractions.following.splice(index, 1);
+        showToast(`已取消关注 ${userName}`);
+      }
+      saveData();
+    }
+
+    // ============================================
+    // 详情
+    // ============================================
+    function openDetail(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      
+      state.currentPostId = id;
+      
+      document.getElementById('detailTitle').textContent = post.title;
+      document.getElementById('detailAvatar').textContent = post.visibility === 'anonymous' ? '🎭' : post.avatar;
+      document.getElementById('detailAuthor').textContent = post.visibility === 'anonymous' ? '匿名用户' : post.author;
+      document.getElementById('detailMeta').textContent = formatTime(post.createdAt);
+      document.getElementById('detailContent').textContent = post.content;
+      document.getElementById('detailTags').innerHTML = post.tags.map(t => `<span class="card-tag">${escapeHtml(t)}</span>`).join('');
+      document.getElementById('detailLikeCount').textContent = post.likes;
+      document.getElementById('detailFavoriteCount').textContent = post.favorites;
+      document.getElementById('detailCommentCount').textContent = post.comments?.length || 0;
+      
+      // 更新点赞/收藏状态
+      const isLiked = state.userInteractions.likes.includes(id);
+      const isFavorited = state.userInteractions.favorites.includes(id);
+      document.getElementById('detailLike').className = `card-stat ${isLiked ? 'liked' : ''}`;
+      document.getElementById('detailFavorite').className = `card-stat ${isFavorited ? 'favorited' : ''}`;
+      
+      // 渲染评论
+      renderComments(post.comments || []);
+      
+      document.getElementById('detailModal').classList.add('show');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('show');
+      state.currentPostId = null;
+    }
+
+    function toggleLike() {
+      if (!state.currentPostId) return;
+      toggleLikeCard(state.currentPostId, { stopPropagation: () => {} });
+      
+      const post = state.posts.find(p => p.id === state.currentPostId);
+      document.getElementById('detailLikeCount').textContent = post.likes;
+      
+      const isLiked = state.userInteractions.likes.includes(state.currentPostId);
+      document.getElementById('detailLike').className = `card-stat ${isLiked ? 'liked' : ''}`;
+    }
+
+    function toggleFavorite() {
+      if (!state.currentPostId) return;
+      toggleFavoriteCard(state.currentPostId, { stopPropagation: () => {} });
+      
+      const post = state.posts.find(p => p.id === state.currentPostId);
+      document.getElementById('detailFavoriteCount').textContent = post.favorites;
+      
+      const isFavorited = state.userInteractions.favorites.includes(state.currentPostId);
+      document.getElementById('detailFavorite').className = `card-stat ${isFavorited ? 'favorited' : ''}`;
+    }
+
+    function shareContent() {
+      const post = state.posts.find(p => p.id === state.currentPostId);
+      if (!post) return;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: post.title,
+          text: post.content.slice(0, 100) + '...',
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          showToast('链接已复制', 'success');
+        });
+      }
+    }
+
+    // ============================================
+    // 评论
+    // ============================================
+    function renderComments(comments) {
+      const container = document.getElementById('commentList');
+      
+      if (comments.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">暂无评论，来说点什么吧</p>';
+        return;
+      }
+      
+      container.innerHTML = comments.map(c => `
+        <div class="comment-item">
+          <div class="comment-avatar">${c.avatar}</div>
+          <div class="comment-body">
+            <div class="comment-header">
+              <span class="comment-author">${escapeHtml(c.author)}</span>
+              <span class="comment-time">${c.time}</span>
+            </div>
+            <div class="comment-text">${escapeHtml(c.content)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitComment() {
+      const input = document.getElementById('commentInput');
+      const content = input.value.trim();
+      
+      if (!content) {
+        showToast('请输入评论内容', 'error');
+        return;
+      }
+      
+      const post = state.posts.find(p => p.id === state.currentPostId);
+      if (!post) return;
+      
+      const user = localStorage.getItem('px_auth_user') || '匿名用户';
+      const comment = {
+        author: user,
+        avatar: '👤',
+        content: content,
+        time: '刚刚'
+      };
+      
+      post.comments = post.comments || [];
+      post.comments.unshift(comment);
+      
+      saveData();
+      renderComments(post.comments);
+      document.getElementById('detailCommentCount').textContent = post.comments.length;
+      input.value = '';
+      
+      showToast('评论发布成功', 'success');
+    }
+
+    // ============================================
+    // 发布
+    // ============================================
+    function openPublishModal() {
+      document.getElementById('publishModal').classList.add('show');
+    }
+
+    function closePublishModal() {
+      document.getElementById('publishModal').classList.remove('show');
+      // 清空表单
+      document.getElementById('publishTitle').value = '';
+      document.getElementById('publishContent').value = '';
+      document.getElementById('publishTags').value = '';
+      selectVisibility('public');
+    }
+
+    function selectVisibility(visibility) {
+      state.visibility = visibility;
+      document.querySelectorAll('.visibility-option').forEach(o => {
+        o.classList.toggle('selected', o.dataset.visibility === visibility);
+      });
+    }
+
+    function publishContent() {
+      const title = document.getElementById('publishTitle').value.trim();
+      const type = document.getElementById('publishType').value;
+      const content = document.getElementById('publishContent').value.trim();
+      const tagsStr = document.getElementById('publishTags').value.trim();
+      
+      if (!title || !content) {
+        showToast('请填写标题和内容', 'error');
+        return;
+      }
+      
+      const user = localStorage.getItem('px_auth_user') || '匿名创作者';
+      const tags = tagsStr ? tagsStr.split(/[,，]/).map(t => t.trim()).filter(t => t) : [];
+      
+      const post = {
+        id: Date.now().toString(),
+        type: type,
+        title: title,
+        content: content,
+        author: user,
+        avatar: '👤',
+        createdAt: new Date().toISOString(),
+        tags: tags,
+        likes: 0,
+        favorites: 0,
+        comments: [],
+        visibility: state.visibility,
+        isHot: false
+      };
+      
+      state.posts.unshift(post);
+      saveData();
+      
+      closePublishModal();
+      renderContent();
+      updateCounts();
+      
+      showToast('发布成功！', 'success');
+    }
+
+    // ============================================
+    // 工具函数
+    // ============================================
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatTime(isoString) {
+      const date = new Date(isoString);
+      const now = new Date();
+      const diff = now - date;
+      
+      if (diff < 60000) return '刚刚';
+      if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+      if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+      if (diff < 604800000) return Math.floor(diff / 86400000) + '天前';
+      
+      return date.toLocaleDateString();
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // 启动
+    init();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>初始配置系统 · 幻想模拟引擎</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    body { background: var(--primary-dark); color: var(--highlight-ivory); }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 110px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(42, 34, 61, 0.6);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { font-family: var(--font-serif); letter-spacing: 0.5px; font-size: 18px; }
+    .nav-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.06);
+      font-size: 13px; color: var(--text-muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn-amber); }
+    .chip.ok .dot { background: var(--safe-green); }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .card {
+      background: rgba(244, 241, 237, 0.06);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.28);
+    }
+    .lead {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .safe-note {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(111, 168, 161, 0.25);
+      background: rgba(111, 168, 161, 0.10);
+      color: rgba(244, 241, 237, 0.78);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .section {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.04);
+      overflow: hidden;
+    }
+    .section summary {
+      cursor: pointer;
+      padding: 14px 14px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    .section summary::-webkit-details-marker { display: none; }
+    .section-title { font-family: var(--font-serif); font-size: 16px; }
+    .section-hint { color: var(--text-muted); font-size: 12px; }
+    .section-body { padding: 14px; border-top: 1px solid var(--border); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .label { font-size: 12px; color: rgba(244, 241, 237, 0.75); }
+    input[type="range"] { width: 100%; }
+    .val { font-size: 12px; color: var(--text-muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.05);
+      color: rgba(244, 241, 237, 0.85);
+      font-size: 13px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .pill:hover { border-color: rgba(181, 106, 122, 0.6); }
+    .pill.on {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.20);
+    }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.06);
+      color: var(--highlight-ivory);
+      outline: none;
+    }
+    .muted { color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn { padding: 12px 16px; border-radius: var(--radius-md); }
+    .btn-secondary { background: rgba(244, 241, 237, 0.07); color: var(--highlight-ivory); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent-rose); }
+    .preview {
+      border: 1px dashed rgba(244, 241, 237, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.18);
+      font-size: 12px;
+      color: rgba(244, 241, 237, 0.82);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 520px;
+      overflow: auto;
+    }
+    .mini {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.04);
+      font-size: 13px;
+      color: rgba(244, 241, 237, 0.82);
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      header { position: static; }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">幻想模拟引擎 · 初始配置</div>
+      <div class="nav-right">
+        <a class="btn btn-secondary" href="./app.html">返回应用</a>
+        <a class="btn btn-secondary" href="./auth.html">登录</a>
+        <a class="btn btn-secondary" href="./exploration.html">偏好探索</a>
+        <span class="chip" id="authChip"><span class="dot"></span><span id="authText">未登录</span></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h2 style="font-size: 22px; margin-bottom: 6px;">初始配置系统｜创建阶段</h2>
+        <div class="lead">
+          这里会建立一组「初始欲望结构参数」：它不是标签、不是自我定义，只是后续体验的起始向量。<br />
+          你随时可以在体验中修正、削弱或推翻它。
+        </div>
+        <div class="safe-note">
+          设计核心：探索、模糊与安全。不会要求你一次性确定，也不使用身份标签。<br />
+          系统用途：降低空白进入的不安感、提供“第一性格惯性”、为算法提供初始权重（非结论）。
+        </div>
+
+        <details class="section" open>
+          <summary>
+            <div>
+              <div class="section-title">一｜基础生理与驱动方式（Drive Layer）</div>
+              <div class="section-hint">哪种方式更容易让你的幻想被点亮？没有正确答案，可以混合。</div>
+            </div>
+            <div class="section-hint">展开/收起</div>
+          </summary>
+          <div class="section-body">
+            <div class="row">
+              <div class="field">
+                <div class="label">欲望核心类型：Somatic（感官）</div>
+                <input type="range" min="0" max="1" step="0.05" id="driveSomatic" />
+                <div class="val" id="valDriveSomatic"></div>
+                <div class="muted">映射：感官刺激权重提升</div>
+              </div>
+              <div class="field">
+                <div class="label">欲望核心类型：Emotional（情感）</div>
+                <input type="range" min="0" max="1" step="0.05" id="driveEmotional" />
+                <div class="val" id="valDriveEmotional"></div>
+                <div class="muted">映射：情感联结模块提前介入</div>
+              </div>
+              <div class="field">
+                <div class="label">欲望核心类型：Imaginal（想象）</div>
+                <input type="range" min="0" max="1" step="0.05" id="driveImaginal" />
+                <div class="val" id="valDriveImaginal"></div>
+                <div class="muted">映射：情境复杂度与叙事密度提升</div>
+              </div>
+              <div class="field">
+                <div class="label">欲望核心类型：Power Dynamic（张力）</div>
+                <input type="range" min="0" max="1" step="0.05" id="drivePower" />
+                <div class="val" id="valDrivePower"></div>
+                <div class="muted">映射：权力张力节点出现概率上升</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-secondary" onclick="presetDrive('somatic')">偏向感官</button>
+              <button class="btn btn-secondary" onclick="presetDrive('emotional')">偏向情感</button>
+              <button class="btn btn-secondary" onclick="presetDrive('imaginal')">偏向想象</button>
+              <button class="btn btn-secondary" onclick="presetDrive('power_dynamic')">偏向张力</button>
+              <button class="btn btn-secondary" onclick="presetDrive('mix')">均匀混合</button>
+            </div>
+
+            <div class="row" style="margin-top: 12px;">
+              <div class="field">
+                <div class="label">敏感性频谱：Sensory（直接感受）</div>
+                <input type="range" min="0" max="1" step="0.05" id="sensorySensory" />
+                <div class="val" id="valSensorySensory"></div>
+              </div>
+              <div class="field">
+                <div class="label">敏感性频谱：Psychological（氛围/反应）</div>
+                <input type="range" min="0" max="1" step="0.05" id="sensoryPsycho" />
+                <div class="val" id="valSensoryPsycho"></div>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top: 12px;">
+              <div class="field">
+                <div class="label">精力与恢复：Baseline Level（触发阈值）</div>
+                <input type="range" min="0" max="1" step="0.05" id="energyBaseline" />
+                <div class="val" id="valEnergyBaseline"></div>
+                <div class="muted">用途：baseline_level → 幻想触发阈值</div>
+              </div>
+              <div class="field">
+                <div class="label">精力与恢复：Refractory Time（冷却系数）</div>
+                <input type="range" min="0" max="1" step="0.05" id="energyRefractory" />
+                <div class="val" id="valEnergyRefractory"></div>
+                <div class="muted">用途：refractory_time → 高强度情境后的冷却系数</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="section">
+          <summary>
+            <div>
+              <div class="section-title">二｜心理特征与幻想脚本（Psychological Script）</div>
+              <div class="section-hint">触发器决定情绪底色；它们会被后续选择匹配或被冲突修正。</div>
+            </div>
+            <div class="section-hint">展开/收起</div>
+          </summary>
+          <div class="section-body">
+            <div class="field">
+              <div class="label">核心情感触发器（多选）｜在幻想中，什么情绪最容易让你停留？</div>
+              <div class="chips" id="triggerChips"></div>
+              <div class="muted" style="margin-top: 6px;">原则：是“兴趣度”，不是身份；允许留空或模糊。</div>
+            </div>
+
+            <div class="field" style="margin-top: 12px;">
+              <div class="label">害羞与开放度（Expression Openness）</div>
+              <div class="row">
+                <div class="field">
+                  <div class="label">自我表达困难度</div>
+                  <input type="range" min="0" max="1" step="0.05" id="exprDifficulty" />
+                  <div class="val" id="valExprDifficulty"></div>
+                  <div class="muted">影响：系统是否主动引导</div>
+                </div>
+                <div class="field">
+                  <div class="label">新鲜感接受度</div>
+                  <input type="range" min="0" max="1" step="0.05" id="exprNovelty" />
+                  <div class="val" id="valExprNovelty"></div>
+                  <div class="muted">影响：未知情境出现的节奏</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="section">
+          <summary>
+            <div>
+              <div class="section-title">三｜经验背景与学习方式（Experience & Learning）</div>
+              <div class="section-hint">只影响前 20–30% 的情境权重；之后会被行为数据覆盖。</div>
+            </div>
+            <div class="section-hint">展开/收起</div>
+          </summary>
+          <div class="section-body">
+            <div class="row">
+              <div class="field">
+                <div class="label">经验背景（Experience Seed）</div>
+                <select id="experienceSeed">
+                  <option value="blank">blank｜新手保护与低强度起步</option>
+                  <option value="academic">academic｜理解型叙事优先</option>
+                  <option value="experienced">experienced｜更快进入高张力节点</option>
+                  <option value="marked">marked｜自动开启绕行与疗愈路径</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">学习与适应模式（Adaptation Style）</div>
+                <select id="learningMode">
+                  <option value="fixed">fixed｜偏好权重变化缓慢</option>
+                  <option value="growth">growth｜偏好随体验快速演化</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="section">
+          <summary>
+            <div>
+              <div class="section-title">四｜关系互动逻辑（Interaction Model）</div>
+              <div class="section-hint">你更像推动情境的人，还是顺势展开的人？</div>
+            </div>
+            <div class="section-hint">展开/收起</div>
+          </summary>
+          <div class="section-body">
+            <div class="row">
+              <div class="field">
+                <div class="label">主动 / 被动光谱</div>
+                <input type="range" min="0" max="1" step="0.05" id="agency" />
+                <div class="val" id="valAgency"></div>
+                <div class="muted">0 = 更顺势展开 · 1 = 更推动情境</div>
+              </div>
+              <div class="field">
+                <div class="label">注意力焦点</div>
+                <div class="chips" id="attentionChips"></div>
+                <div class="muted" style="margin-top: 6px;">
+                  self → 强化个人感受反馈｜other → 强化对方反应描写｜merge → 弱化边界、提升同步叙事
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="section">
+          <summary>
+            <div>
+              <div class="section-title">五｜特殊机制与元开关（Meta Modifiers）</div>
+              <div class="section-hint">决定系统是否“替你试探与引导”，以及状态如何影响节奏。</div>
+            </div>
+            <div class="section-hint">展开/收起</div>
+          </summary>
+          <div class="section-body">
+            <div class="row">
+              <div class="field">
+                <div class="label">stress_conversion</div>
+                <select id="stressConversion">
+                  <option value="suppress">suppress｜压力抑制</option>
+                  <option value="catalyze">catalyze｜压力催化</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">emotional_overflow</div>
+                <select id="emotionalOverflow">
+                  <option value="ignite">ignite｜情绪溢出点燃</option>
+                  <option value="sublimate">sublimate｜情绪溢出升华</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">shame_response</div>
+                <select id="shameResponse">
+                  <option value="immune">immune｜不敏感</option>
+                  <option value="stimulate">stimulate｜刺激</option>
+                  <option value="inhibit">inhibit｜抑制</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">meta_desire.guided_development</div>
+                <select id="guidedDevelopment">
+                  <option value="true">true｜允许系统试探与引导</option>
+                  <option value="false">false｜更少主动引导</option>
+                </select>
+              </div>
+            </div>
+            <div class="muted" style="margin-top: 10px;">
+              动态演化规则：初始配置仅影响前 20–30% 的情境权重；后续权重以“选择路径 + 停留时间 + 回退行为”为主；
+              若行为与初始配置长期冲突，系统会悄然修正隐藏参数。
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button class="btn btn-secondary" onclick="resetAll()">重置为温和默认</button>
+          <button class="btn btn-secondary" onclick="toggleSkipRemember()">本次先跳过（记住）</button>
+          <button class="btn btn-primary" onclick="saveAndEnter()">保存并进入幻想模拟</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 18px;">输出预览（内部）</h3>
+        <div class="lead">你看到的是“起始向量”和映射结果，便于前端/算法共用；不是结论。</div>
+        <div class="mini" id="summaryBox">尚未生成摘要。</div>
+        <div class="mini" style="margin-top:10px;">
+          <div style="font-family: var(--font-serif); margin-bottom: 8px;">公式</div>
+          <div class="muted">Desire_Output = ( Base_Vector + Core_Vector ) × State_Modifier</div>
+        </div>
+        <div class="preview" id="jsonPreview" style="margin-top: 10px;">{}</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TRIGGERS = [
+      { id: 'danger', label: 'danger｜紧张/刺激' },
+      { id: 'being_desired', label: 'being_desired｜被需要/被看见' },
+      { id: 'care', label: 'care｜被照顾/安全' },
+      { id: 'exploration', label: 'exploration｜探索/未知' },
+      { id: 'devotion', label: 'devotion｜投入/承诺感' },
+      { id: 'mystery', label: 'mystery｜神秘/悬念' },
+    ];
+
+    const ATTENTION = [
+      { id: 'self', label: 'self｜关注自己' },
+      { id: 'other', label: 'other｜关注对方' },
+      { id: 'merge', label: 'merge｜同步叙事' },
+    ];
+
+    const defaultConfig = () => ({
+      drive_core: { somatic: 0.25, emotional: 0.25, imaginal: 0.25, power_dynamic: 0.25 },
+      sensitivity: { sensory: 0.5, psychological: 0.5 },
+      energy_profile: { baseline_level: 0.5, refractory_time: 0.5 },
+      emotional_triggers: [],
+      theme_affinity: { scene: {}, role_dynamic: {}, emotional_tone: {}, activity_style: {} },
+      expression: { self_expression_difficulty: 0.5, novelty_acceptance: 0.5 },
+      experience_background: 'blank',
+      learning_mode: 'growth',
+      interaction: { agency: 0.5, attention_focus: 'self' },
+      state_modifiers: { stress_conversion: 'suppress', emotional_overflow: 'ignite', shame_response: 'immune' },
+      meta_desire: { guided_development: true },
+      meta: { version: 1, timestamp: Date.now() }
+    });
+
+    let cfg = defaultConfig();
+
+    function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+    function fmt(n) { return `${Math.round(n * 100)}%`; }
+    function setVal(id, v) { document.getElementById(id).textContent = `当前：${fmt(v)}`; }
+
+    function computeVectors(config) {
+      // Base_Vector：由 Drive + Sensitivity + Energy + ExperienceSeed 合成（4维）
+      const d = config.drive_core;
+      const s = config.sensitivity;
+      const e = config.energy_profile;
+
+      const expBoost = ({
+        blank: 0.95,
+        academic: 1.0,
+        experienced: 1.05,
+        marked: 0.98
+      })[config.experience_background] || 1.0;
+
+      // 将敏感性分摊到 4 维（仅作为起始倾向，不是结论）
+      const sensoryLift = s.sensory * 0.12;
+      const psychoLift = s.psychological * 0.12;
+
+      const base = [
+        clamp((d.somatic + sensoryLift) * (0.75 + e.baseline_level * 0.5) * expBoost, 0, 1),
+        clamp((d.emotional + psychoLift) * (0.75 + e.baseline_level * 0.5) * expBoost, 0, 1),
+        clamp((d.imaginal + sensoryLift * 0.5) * (0.75 + e.baseline_level * 0.5) * expBoost, 0, 1),
+        clamp((d.power_dynamic + psychoLift * 0.5) * (0.75 + e.baseline_level * 0.5) * expBoost, 0, 1),
+      ];
+
+      // Core_Vector：由 triggers + expression + interaction + learning 生成（4维）
+      const tCount = config.emotional_triggers.length;
+      const expr = config.expression;
+      const inter = config.interaction;
+      const learning = config.learning_mode === 'growth' ? 1.0 : 0.85;
+
+      // 触发器把“情绪底色”注入到 emotional / imaginal
+      const core = [
+        clamp((expr.novelty_acceptance * 0.12) * learning, 0, 1),
+        clamp((tCount * 0.03 + (1 - expr.self_expression_difficulty) * 0.08) * learning, 0, 1),
+        clamp((tCount * 0.02 + expr.novelty_acceptance * 0.10) * learning, 0, 1),
+        clamp((inter.agency * 0.10) * learning, 0, 1),
+      ];
+
+      // State_Modifier：由状态开关 + refractory_time + guided_development 生成
+      const m = config.state_modifiers;
+      const guided = config.meta_desire.guided_development ? 1.06 : 0.96;
+      const stress = m.stress_conversion === 'catalyze' ? 1.05 : 0.92;
+      const overflow = m.emotional_overflow === 'ignite' ? 1.03 : 1.0;
+      const shame = ({ immune: 1.0, stimulate: 1.04, inhibit: 0.90 })[m.shame_response] || 1.0;
+      const coolDown = 1.0 - (e.refractory_time * 0.12); // 冷却越高，前期抑制越强（轻微）
+
+      let stateMod = guided * stress * overflow * shame * coolDown;
+      stateMod = clamp(stateMod, 0.4, 1.5);
+
+      // Desire_Output
+      const combined = base.map((b, i) => b + core[i]);
+      const desireOut = combined.map(v => clamp(v * stateMod, 0, 1));
+
+      // magnitude & bias
+      const mag = Math.sqrt(desireOut.reduce((sum, v) => sum + v * v, 0)) / Math.sqrt(desireOut.length);
+      const dims = ['somatic', 'emotional', 'imaginal', 'power_dynamic'];
+      const topIdx = desireOut.indexOf(Math.max(...desireOut));
+      const bias = dims[topIdx];
+
+      return {
+        base_vector: base,
+        core_vector: core,
+        state_modifier: stateMod,
+        desire_output: desireOut,
+        desire_magnitude: clamp(mag, 0, 1),
+        desire_bias: bias,
+      };
+    }
+
+    function renderAuth() {
+      const user = localStorage.getItem('px_auth_user');
+      const token = localStorage.getItem('px_auth_token');
+      const chip = document.getElementById('authChip');
+      const text = document.getElementById('authText');
+      if (user && token) {
+        chip.classList.add('ok');
+        text.textContent = `已登录：${user}`;
+      } else {
+        chip.classList.remove('ok');
+        text.textContent = '未登录（仍可配置）';
+      }
+    }
+
+    function bindChips() {
+      const box = document.getElementById('triggerChips');
+      TRIGGERS.forEach(t => {
+        const el = document.createElement('div');
+        el.className = 'pill';
+        el.textContent = t.label;
+        el.onclick = () => {
+          const idx = cfg.emotional_triggers.indexOf(t.id);
+          if (idx >= 0) cfg.emotional_triggers.splice(idx, 1);
+          else cfg.emotional_triggers.push(t.id);
+          el.classList.toggle('on');
+          update();
+        };
+        box.appendChild(el);
+      });
+
+      const att = document.getElementById('attentionChips');
+      ATTENTION.forEach(a => {
+        const el = document.createElement('div');
+        el.className = 'pill';
+        el.textContent = a.label;
+        el.onclick = () => {
+          cfg.interaction.attention_focus = a.id;
+          [...att.children].forEach(x => x.classList.remove('on'));
+          el.classList.add('on');
+          update();
+        };
+        att.appendChild(el);
+      });
+      // default
+      att.children[0]?.classList.add('on');
+    }
+
+    function presetDrive(mode) {
+      const set = (a,b,c,d) => {
+        cfg.drive_core.somatic = a;
+        cfg.drive_core.emotional = b;
+        cfg.drive_core.imaginal = c;
+        cfg.drive_core.power_dynamic = d;
+        document.getElementById('driveSomatic').value = a;
+        document.getElementById('driveEmotional').value = b;
+        document.getElementById('driveImaginal').value = c;
+        document.getElementById('drivePower').value = d;
+        update();
+      };
+      if (mode === 'somatic') return set(1,0,0,0);
+      if (mode === 'emotional') return set(0,1,0,0);
+      if (mode === 'imaginal') return set(0,0,1,0);
+      if (mode === 'power_dynamic') return set(0,0,0,1);
+      return set(0.25,0.25,0.25,0.25);
+    }
+
+    function readUI() {
+      cfg.drive_core.somatic = parseFloat(document.getElementById('driveSomatic').value);
+      cfg.drive_core.emotional = parseFloat(document.getElementById('driveEmotional').value);
+      cfg.drive_core.imaginal = parseFloat(document.getElementById('driveImaginal').value);
+      cfg.drive_core.power_dynamic = parseFloat(document.getElementById('drivePower').value);
+
+      cfg.sensitivity.sensory = parseFloat(document.getElementById('sensorySensory').value);
+      cfg.sensitivity.psychological = parseFloat(document.getElementById('sensoryPsycho').value);
+
+      cfg.energy_profile.baseline_level = parseFloat(document.getElementById('energyBaseline').value);
+      cfg.energy_profile.refractory_time = parseFloat(document.getElementById('energyRefractory').value);
+
+      cfg.expression.self_expression_difficulty = parseFloat(document.getElementById('exprDifficulty').value);
+      cfg.expression.novelty_acceptance = parseFloat(document.getElementById('exprNovelty').value);
+
+      cfg.experience_background = document.getElementById('experienceSeed').value;
+      cfg.learning_mode = document.getElementById('learningMode').value;
+
+      cfg.interaction.agency = parseFloat(document.getElementById('agency').value);
+
+      cfg.state_modifiers.stress_conversion = document.getElementById('stressConversion').value;
+      cfg.state_modifiers.emotional_overflow = document.getElementById('emotionalOverflow').value;
+      cfg.state_modifiers.shame_response = document.getElementById('shameResponse').value;
+      cfg.meta_desire.guided_development = document.getElementById('guidedDevelopment').value === 'true';
+
+      cfg.meta.timestamp = Date.now();
+    }
+
+    function update() {
+      readUI();
+      setVal('valDriveSomatic', cfg.drive_core.somatic);
+      setVal('valDriveEmotional', cfg.drive_core.emotional);
+      setVal('valDriveImaginal', cfg.drive_core.imaginal);
+      setVal('valDrivePower', cfg.drive_core.power_dynamic);
+      setVal('valSensorySensory', cfg.sensitivity.sensory);
+      setVal('valSensoryPsycho', cfg.sensitivity.psychological);
+      setVal('valEnergyBaseline', cfg.energy_profile.baseline_level);
+      setVal('valEnergyRefractory', cfg.energy_profile.refractory_time);
+      setVal('valExprDifficulty', cfg.expression.self_expression_difficulty);
+      setVal('valExprNovelty', cfg.expression.novelty_acceptance);
+      setVal('valAgency', cfg.interaction.agency);
+
+      const vectors = computeVectors(cfg);
+      const summary = [
+        `Desire_Output（强度）≈ ${(vectors.desire_magnitude * 100).toFixed(0)}%`,
+        `结构偏向：${vectors.desire_bias}`,
+        `State_Modifier：${vectors.state_modifier.toFixed(3)}x`,
+      ].join(' · ');
+      document.getElementById('summaryBox').textContent = summary;
+
+      document.getElementById('jsonPreview').textContent = JSON.stringify({ config: cfg, vectors }, null, 2);
+    }
+
+    function resetAll() {
+      cfg = defaultConfig();
+      mountDefaults();
+      update();
+      toast('已恢复温和默认。');
+    }
+
+    function mountDefaults() {
+      document.getElementById('driveSomatic').value = cfg.drive_core.somatic;
+      document.getElementById('driveEmotional').value = cfg.drive_core.emotional;
+      document.getElementById('driveImaginal').value = cfg.drive_core.imaginal;
+      document.getElementById('drivePower').value = cfg.drive_core.power_dynamic;
+      document.getElementById('sensorySensory').value = cfg.sensitivity.sensory;
+      document.getElementById('sensoryPsycho').value = cfg.sensitivity.psychological;
+      document.getElementById('energyBaseline').value = cfg.energy_profile.baseline_level;
+      document.getElementById('energyRefractory').value = cfg.energy_profile.refractory_time;
+      document.getElementById('exprDifficulty').value = cfg.expression.self_expression_difficulty;
+      document.getElementById('exprNovelty').value = cfg.expression.novelty_acceptance;
+      document.getElementById('experienceSeed').value = cfg.experience_background;
+      document.getElementById('learningMode').value = cfg.learning_mode;
+      document.getElementById('agency').value = cfg.interaction.agency;
+      document.getElementById('stressConversion').value = cfg.state_modifiers.stress_conversion;
+      document.getElementById('emotionalOverflow').value = cfg.state_modifiers.emotional_overflow;
+      document.getElementById('shameResponse').value = cfg.state_modifiers.shame_response;
+      document.getElementById('guidedDevelopment').value = String(cfg.meta_desire.guided_development);
+
+      // chips
+      const triggerBox = document.getElementById('triggerChips');
+      [...triggerBox.children].forEach((el, i) => {
+        const id = TRIGGERS[i]?.id;
+        el.classList.toggle('on', cfg.emotional_triggers.includes(id));
+      });
+      const attBox = document.getElementById('attentionChips');
+      [...attBox.children].forEach((el, i) => {
+        const id = ATTENTION[i]?.id;
+        el.classList.toggle('on', cfg.interaction.attention_focus === id);
+      });
+    }
+
+    function saveAndEnter() {
+      const vectors = computeVectors(cfg);
+      localStorage.setItem('px_init_config', JSON.stringify(cfg));
+      localStorage.setItem('px_init_vectors', JSON.stringify(vectors));
+      localStorage.removeItem('px_init_skipped');
+      toast('已保存初始配置。即将进入起始情境...');
+      setTimeout(() => { window.location.href = './fantasy_start.html'; }, 450);
+    }
+
+    function toggleSkipRemember() {
+      localStorage.setItem('px_init_skipped', '1');
+      toast('已标记为跳过（本次）。你仍可稍后返回配置。');
+      setTimeout(() => { window.location.href = './fantasy_start.html'; }, 450);
+    }
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.textContent = msg;
+      el.style.position = 'fixed';
+      el.style.left = '16px';
+      el.style.bottom = '16px';
+      el.style.zIndex = '999';
+      el.style.padding = '10px 12px';
+      el.style.borderRadius = '12px';
+      el.style.border = '1px solid rgba(244,241,237,0.18)';
+      el.style.background = 'rgba(26,21,40,0.88)';
+      el.style.color = 'rgba(244,241,237,0.92)';
+      el.style.fontSize = '13px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function loadSaved() {
+      const saved = localStorage.getItem('px_init_config');
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        cfg = { ...defaultConfig(), ...parsed };
+      } catch (e) {}
+    }
+
+    // init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAuth();
+      bindChips();
+      loadSaved();
+      mountDefaults();
+      update();
+      document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', update));
+    });
+  </script>
+</body>
+</html>
+

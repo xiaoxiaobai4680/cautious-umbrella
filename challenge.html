@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>随机挑战 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root { 
+      --bg:#1a1528; --panel:rgba(42, 34, 61, 0.6); --accent:#B56A7A; --accent-hover:#c47a8a; 
+      --text:#F4F1ED; --muted:rgba(244, 241, 237, 0.6); --border:rgba(244, 241, 237, 0.1); 
+      --border-hover:rgba(244, 241, 237, 0.2); --warning:#C9A24D; --safe-green:#6FA8A1;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(42,34,61,0.4) 0%,transparent 60%),radial-gradient(circle at 80% 80%,rgba(181,106,122,0.08) 0%,transparent 40%),linear-gradient(180deg,#1a1528 0%,#0f0d18 100%);z-index:-1;}
+    header{position:sticky;top:0;z-index:10;background:rgba(11,12,16,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+    .nav{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700;}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);font-size:13px;text-decoration:none;}
+    .primary{background:var(--accent);color:#fff;border:none;}.primary:hover{background:var(--accent-hover);}
+    .secondary{border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);}
+    button{cursor:pointer;border-radius:10px;padding:10px 14px;font-size:14px;border:1px solid transparent;transition:transform .15s;}
+    button:hover{transform:translateY(-1px);} main{max-width:1100px;margin:0 auto;padding:24px 18px 80px;}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+    .section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
+    .muted{color:var(--muted);font-size:13px;margin:0 0 8px;}
+    .section-title{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px;}
+    .tag-group{display:flex;flex-wrap:wrap;gap:8px;}
+    .tag{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);cursor:pointer;transition:all 0.2s ease;}
+    .tag.selected{border-color:var(--accent);background:rgba(181,106,122,.18);}
+    .preview{border:1px dashed var(--border);border-radius:12px;padding:12px;font-size:13px;background:rgba(255,255,255,.02);min-height:100px;}
+    .challenge-card{background:rgba(181,106,122,0.1);border:2px solid var(--accent);border-radius:14px;padding:20px;margin:16px 0;}
+    .challenge-title{font-size:18px;font-weight:700;margin-bottom:12px;color:var(--accent);}
+    .challenge-desc{font-size:14px;line-height:1.8;margin-bottom:16px;}
+    .challenge-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+    .warning-box{background:rgba(255,176,32,0.15);border:1px solid var(--warning);border-radius:12px;padding:16px;margin:16px 0;}
+    .warning-box .title{color:var(--warning);font-weight:700;margin-bottom:8px;}
+    .task-type-selector{margin:16px 0;}
+    .task-type-selector .muted{margin-bottom:12px;}
+    input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:14px;font-family:inherit;}
+    textarea{min-height:100px;resize:vertical;}
+    .form-group{margin-bottom:16px;}
+    .form-group label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px;}
+    .checkbox-group{display:flex;align-items:center;gap:8px;margin-top:8px;}
+    .checkbox-group input[type="checkbox"]{width:auto;margin:0;}
+    .participant-selector{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+    .participant-option{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.03);cursor:pointer;transition:all 0.2s ease;}
+    .participant-option.selected{border-color:var(--accent);background:rgba(181,106,122,.18);}
+    .preference-tags{margin-top:8px;}
+    .toggle-switch{position:relative;display:inline-block;width:50px;height:24px;}
+    .toggle-switch input{opacity:0;width:0;height:0;}
+    .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:rgba(255,255,255,.1);transition:.4s;border-radius:24px;}
+    .slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:var(--text);transition:.4s;border-radius:50%;}
+    input:checked + .slider{background-color:var(--accent);}
+    input:checked + .slider:before{transform:translateX(26px);}
+  </style>
+  <script src="./js/global.js"></script>
+  <script src="./js/evolution.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo" style="font-family:Georgia,serif;">🎲 随机挑战</div>
+      <div class="tag-group">
+        <a class="pill" href="./app.html">🏠 返回应用</a>
+        <a class="pill" href="./chat.html">💬 AI 对话</a>
+        <a class="pill" href="./exploration.html">🔮 偏好探索</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <h2>🎲 随机挑战</h2>
+    <div class="section-grid">
+      <div class="panel">
+        <h3 class="section-title">挑战生成</h3>
+        <p class="muted">根据你的偏好生成个性化挑战任务</p>
+        
+        <div id="loginPrompt" class="warning-box" style="display:none;">
+          <div class="title">⚠️ 需要登录</div>
+          <p>请先登录或注册账户，才能使用随机挑战功能。</p>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="primary" onclick="window.location.href='./auth.html'">去登录</button>
+            <button class="secondary" onclick="window.location.href='./app.html'">返回首页</button>
+          </div>
+        </div>
+
+        <div id="challengeArea" style="display:none;">
+          <div class="task-type-selector">
+            <div class="muted">选择任务类型</div>
+            <div class="tag-group" id="taskTypeGroup">
+              <div class="tag" data-type="剧情">剧情挑战</div>
+              <div class="tag" data-type="角色">角色扮演</div>
+              <div class="tag" data-type="场景">场景探索</div>
+              <div class="tag" data-type="互动">互动任务</div>
+              <div class="tag" data-type="创作">创作挑战</div>
+            </div>
+          </div>
+          
+          <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="primary" onclick="generateChallenge()">生成挑战</button>
+            <button class="secondary" onclick="clearChallenge()">清空</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">当前偏好</h3>
+        <p class="muted">挑战将基于以下偏好生成</p>
+        <div class="preview" id="preferencePreview">加载中...</div>
+        <div style="margin-top:12px;">
+          <button class="secondary" onclick="window.location.href='./exploration.html'">修改偏好</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="challengeResult" style="display:none;">
+      <h2 style="margin-top:32px;">✨ 你的挑战</h2>
+      <div class="challenge-card" id="challengeCard">
+        <!-- 挑战内容将在这里显示 -->
+      </div>
+    </div>
+
+    <div id="createChallengeSection" style="display:none;">
+      <h2 style="margin-top:32px;">📝 创建自定义挑战</h2>
+      <div class="panel" style="max-width:800px;margin:0 auto;">
+        <h3 class="section-title">挑战信息</h3>
+        <p class="muted">填写以下信息创建你的专属挑战</p>
+        
+        <form id="createChallengeForm" onsubmit="handleCreateChallenge(event)">
+          <div class="form-group">
+            <label for="challengeTitle">✅ 挑战标题 *</label>
+            <input type="text" id="challengeTitle" placeholder="例如：深夜码头的秘密交易" required />
+          </div>
+
+          <div class="form-group">
+            <label for="challengeDescription">✅ 简要描述（场景、氛围） *</label>
+            <textarea id="challengeDescription" placeholder="描述挑战的场景设定和氛围，例如：深夜的西雅图码头，雾气笼罩，远处灯塔闪烁。紧张的氛围中，你与神秘角色即将展开一场关于情报的交易..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>✅ 选择参与者 *</label>
+            <div class="participant-selector" id="participantSelector">
+              <div class="participant-option" data-type="mirror">🤖 镜像Bot</div>
+              <div class="participant-option" data-type="other">👤 邀请他人</div>
+            </div>
+            <input type="hidden" id="selectedParticipants" />
+          </div>
+
+          <div class="form-group">
+            <label>✅ 设定偏好标签 *</label>
+            <p class="muted" style="margin-bottom:8px;">选择符合挑战的偏好标签（可多选）</p>
+            <div class="tag-group preference-tags" id="preferenceTags">
+              <div class="tag" data-tag="羞耻">羞耻</div>
+              <div class="tag" data-tag="服从">服从</div>
+              <div class="tag" data-tag="浪漫">浪漫</div>
+              <div class="tag" data-tag="支配">支配</div>
+              <div class="tag" data-tag="被支配">被支配</div>
+              <div class="tag" data-tag="暧昧">暧昧</div>
+              <div class="tag" data-tag="惩罚">惩罚</div>
+              <div class="tag" data-tag="治愈">治愈</div>
+              <div class="tag" data-tag="任务向">任务向</div>
+              <div class="tag" data-tag="合作解谜">合作解谜</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="initialPrompt">✅ 初始剧情引导词或世界观设定 *</label>
+            <textarea id="initialPrompt" placeholder="设定挑战的初始剧情引导词或世界观，例如：你是一名经验丰富的情报贩子，今晚要在码头与一位神秘雇主会面。对方声称掌握了你需要的通行证，但要求你完成一个危险的任务作为交换..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>✅ 是否对外开放共创？</label>
+            <div class="checkbox-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="isPublic" />
+                <span class="slider"></span>
+              </label>
+              <span id="publicLabel">仅自己可见</span>
+            </div>
+            <p class="muted" style="margin-top:6px;font-size:12px;">开启后，其他用户可以看到并参与你的挑战</p>
+          </div>
+
+          <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="submit" class="primary">🚀 创建挑战 → 生成剧情开篇</button>
+            <button type="button" class="secondary" onclick="resetCreateForm()">重置表单</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="createdChallengeResult" style="display:none;margin-top:32px;">
+        <h2>🎉 挑战创建成功！</h2>
+        <div class="challenge-card" id="createdChallengeCard">
+          <!-- 创建的挑战内容将在这里显示 -->
+        </div>
+        <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="primary" onclick="startStoryFromChallenge()">开始剧情</button>
+          <button class="secondary" onclick="viewChallengeDetails()">查看详情</button>
+          <button class="secondary" onclick="shareChallenge()">分享挑战</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const authState = { loggedIn: false, user: null, token: null };
+    const preferenceState = { scenario: [], emotion: [], style: [] };
+    let selectedTaskType = null;
+
+    // 初始化
+    function init() {
+      checkAuth();
+      loadPreferences();
+      setupTaskTypeSelector();
+    }
+
+    // 检查登录状态
+    function checkAuth() {
+      const cachedUser = localStorage.getItem('px_auth_user');
+      const cachedToken = localStorage.getItem('px_auth_token');
+      
+      if (cachedUser && cachedToken) {
+        authState.loggedIn = true;
+        authState.user = cachedUser;
+        authState.token = cachedToken;
+        document.getElementById('loginPrompt').style.display = 'none';
+        document.getElementById('challengeArea').style.display = 'block';
+        document.getElementById('createChallengeSection').style.display = 'block';
+        setupCreateForm();
+      } else {
+        authState.loggedIn = false;
+        document.getElementById('loginPrompt').style.display = 'block';
+        document.getElementById('challengeArea').style.display = 'none';
+        document.getElementById('challengeResult').style.display = 'none';
+        document.getElementById('createChallengeSection').style.display = 'none';
+      }
+    }
+
+    // 加载偏好
+    function loadPreferences() {
+      try {
+        const cached = JSON.parse(localStorage.getItem('px_pref') || '{}');
+        preferenceState.scenario = cached.scenario || [];
+        preferenceState.emotion = cached.emotion || [];
+        preferenceState.style = cached.style || [];
+        renderPreferencePreview();
+      } catch (e) {
+        preferenceState.scenario = [];
+        preferenceState.emotion = [];
+        preferenceState.style = [];
+        renderPreferencePreview();
+      }
+    }
+
+    // 渲染偏好预览
+    function renderPreferencePreview() {
+      const parts = [];
+      if (preferenceState.scenario.length) {
+        parts.push(`场景：${preferenceState.scenario.join(' / ')}`);
+      }
+      if (preferenceState.emotion.length) {
+        parts.push(`情感：${preferenceState.emotion.join(' / ')}`);
+      }
+      if (preferenceState.style.length) {
+        parts.push(`风格：${preferenceState.style.join(' / ')}`);
+      }
+      const preview = document.getElementById('preferencePreview');
+      if (parts.length) {
+        preview.textContent = parts.join(' · ');
+      } else {
+        preview.textContent = '还没有设置偏好，建议先去设置偏好以获得更好的挑战体验。';
+      }
+    }
+
+    // 设置任务类型选择器
+    function setupTaskTypeSelector() {
+      const group = document.getElementById('taskTypeGroup');
+      group.querySelectorAll('.tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          group.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+          tag.classList.add('selected');
+          selectedTaskType = tag.dataset.type;
+        });
+      });
+    }
+
+    // 生成挑战
+    function generateChallenge() {
+      if (!authState.loggedIn) {
+        alert('请先登录');
+        return;
+      }
+
+      if (!selectedTaskType) {
+        alert('请先选择任务类型');
+        return;
+      }
+
+      const challenge = createChallenge(selectedTaskType);
+      displayChallenge(challenge);
+    }
+
+    // 创建挑战内容
+    function createChallenge(taskType) {
+      const scenarios = preferenceState.scenario.length > 0 
+        ? preferenceState.scenario 
+        : ['支配', '被支配', '任务向', '合作解谜'];
+      const emotions = preferenceState.emotion.length > 0 
+        ? preferenceState.emotion 
+        : ['暧昧', '惩罚', '治愈', '羞耻'];
+      const styles = preferenceState.style.length > 0 
+        ? preferenceState.style 
+        : ['轻松', '剧情驱动', '交互主导', '沉浸式'];
+
+      const randomScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+      const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
+      const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+
+      const challenges = {
+        '剧情': {
+          title: '剧情挑战',
+          tasks: [
+            `创作一个包含「${randomScenario}」元素的${randomStyle}剧情片段，时长约5-10分钟。`,
+            `设计一个以「${randomEmotion}」为核心情感冲突的场景，要求有明确的起承转合。`,
+            `编写一段对话，体现「${randomScenario}」与「${randomEmotion}」的结合，风格偏向${randomStyle}。`,
+            `构思一个任务导向的剧情，融合「${randomScenario}」场景和「${randomEmotion}」情感，采用${randomStyle}的叙事方式。`
+          ]
+        },
+        '角色': {
+          title: '角色扮演挑战',
+          tasks: [
+            `扮演一个符合「${randomScenario}」场景的角色，在${randomStyle}的氛围中展现「${randomEmotion}」的情感。`,
+            `创建一个角色，其性格特征需要同时体现「${randomScenario}」和「${randomEmotion}」两种元素。`,
+            `设计一个角色互动场景，要求角色关系体现「${randomEmotion}」，互动方式符合「${randomScenario}」设定。`,
+            `完成一次角色扮演，场景为「${randomScenario}」，情感基调为「${randomEmotion}」，风格为${randomStyle}。`
+          ]
+        },
+        '场景': {
+          title: '场景探索挑战',
+          tasks: [
+            `构建一个「${randomScenario}」类型的场景，融入「${randomEmotion}」的情感氛围，采用${randomStyle}的呈现方式。`,
+            `描述一个场景，要求同时包含「${randomScenario}」和「${randomEmotion}」的元素，风格为${randomStyle}。`,
+            `设计一个场景转换，从普通场景过渡到「${randomScenario}」场景，情感从平静转向「${randomEmotion}」。`,
+            `创作一个场景描述，融合「${randomScenario}」、「${randomEmotion}」和${randomStyle}三种元素。`
+          ]
+        },
+        '互动': {
+          title: '互动任务挑战',
+          tasks: [
+            `完成一个互动任务，任务类型为「${randomScenario}」，互动过程中需要体现「${randomEmotion}」的情感。`,
+            `设计一个互动环节，要求参与者体验「${randomScenario}」场景，感受「${randomEmotion}」的情感变化。`,
+            `创建一个互动挑战，结合「${randomScenario}」和「${randomEmotion}」，采用${randomStyle}的互动方式。`,
+            `完成一次互动体验，场景为「${randomScenario}」，情感为「${randomEmotion}」，风格为${randomStyle}。`
+          ]
+        },
+        '创作': {
+          title: '创作挑战',
+          tasks: [
+            `创作一个短篇故事，主题围绕「${randomScenario}」和「${randomEmotion}」，写作风格为${randomStyle}。`,
+            `写一段文字，要求同时体现「${randomScenario}」、「${randomEmotion}」和${randomStyle}三种元素。`,
+            `创作一个剧本片段，场景为「${randomScenario}」，情感冲突为「${randomEmotion}」，叙事风格为${randomStyle}。`,
+            `完成一个创作任务，融合「${randomScenario}」、「${randomEmotion}」和${randomStyle}，字数不少于300字。`
+          ]
+        }
+      };
+
+      const challengeType = challenges[taskType] || challenges['剧情'];
+      const randomTask = challengeType.tasks[Math.floor(Math.random() * challengeType.tasks.length)];
+
+      return {
+        type: taskType,
+        title: challengeType.title,
+        task: randomTask,
+        preferences: {
+          scenario: randomScenario,
+          emotion: randomEmotion,
+          style: randomStyle
+        }
+      };
+    }
+
+    // 显示挑战
+    function displayChallenge(challenge) {
+      const card = document.getElementById('challengeCard');
+      card.innerHTML = `
+        <div class="challenge-title">${challenge.title}</div>
+        <div class="challenge-desc">${challenge.task}</div>
+        <div class="challenge-meta">
+          <span>📌 场景：${challenge.preferences.scenario}</span>
+          <span>💭 情感：${challenge.preferences.emotion}</span>
+          <span>🎨 风格：${challenge.preferences.style}</span>
+        </div>
+      `;
+      document.getElementById('challengeResult').style.display = 'block';
+      document.getElementById('challengeResult').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 清空挑战
+    function clearChallenge() {
+      document.getElementById('challengeResult').style.display = 'none';
+      document.getElementById('taskTypeGroup').querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+      selectedTaskType = null;
+
+      // 🧬 写回：用户清空挑战（逃避/跳过）
+      if (typeof PXEvolution !== 'undefined' && typeof EVENT_TYPES !== 'undefined') {
+        PXEvolution.recordEvent(EVENT_TYPES.SKIP, {
+          source: 'challenge',
+          reason: 'clear_challenge'
+        });
+      }
+    }
+
+    // 设置创建表单
+    function setupCreateForm() {
+      // 参与者选择
+      const participantSelector = document.getElementById('participantSelector');
+      participantSelector.querySelectorAll('.participant-option').forEach(option => {
+        option.addEventListener('click', () => {
+          option.classList.toggle('selected');
+          updateSelectedParticipants();
+        });
+      });
+
+      // 偏好标签选择
+      const preferenceTags = document.getElementById('preferenceTags');
+      preferenceTags.querySelectorAll('.tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          tag.classList.toggle('selected');
+        });
+      });
+
+      // 公开/私有切换
+      const isPublicCheckbox = document.getElementById('isPublic');
+      const publicLabel = document.getElementById('publicLabel');
+      isPublicCheckbox.addEventListener('change', () => {
+        publicLabel.textContent = isPublicCheckbox.checked ? '对外开放' : '仅自己可见';
+      });
+    }
+
+    // 更新选中的参与者
+    function updateSelectedParticipants() {
+      const selected = Array.from(document.querySelectorAll('.participant-option.selected'))
+        .map(el => el.dataset.type);
+      document.getElementById('selectedParticipants').value = selected.join(',');
+    }
+
+    // 处理创建挑战
+    function handleCreateChallenge(event) {
+      event.preventDefault();
+      
+      if (!authState.loggedIn) {
+        alert('请先登录');
+        return;
+      }
+
+      const title = document.getElementById('challengeTitle').value.trim();
+      const description = document.getElementById('challengeDescription').value.trim();
+      const selectedParticipants = document.getElementById('selectedParticipants').value;
+      const initialPrompt = document.getElementById('initialPrompt').value.trim();
+      const isPublic = document.getElementById('isPublic').checked;
+
+      // 获取选中的偏好标签
+      const selectedTags = Array.from(document.querySelectorAll('#preferenceTags .tag.selected'))
+        .map(tag => tag.dataset.tag);
+
+      if (!title || !description || !initialPrompt) {
+        alert('请填写所有必填项');
+        return;
+      }
+
+      if (!selectedParticipants) {
+        alert('请至少选择一个参与者');
+        return;
+      }
+
+      if (selectedTags.length === 0) {
+        alert('请至少选择一个偏好标签');
+        return;
+      }
+
+      // 创建挑战对象
+      const challenge = {
+        id: Date.now().toString(),
+        title,
+        description,
+        participants: selectedParticipants.split(','),
+        tags: selectedTags,
+        initialPrompt,
+        isPublic,
+        creator: authState.user,
+        createdAt: new Date().toISOString(),
+        status: 'active'
+      };
+
+      // 保存挑战（可以保存到localStorage或发送到后端）
+      saveChallenge(challenge);
+
+      // 生成剧情开篇
+      const storyOpening = generateStoryOpening(challenge);
+
+      // 显示创建结果
+      displayCreatedChallenge(challenge, storyOpening);
+    }
+
+    // 保存挑战
+    function saveChallenge(challenge) {
+      // 保存到localStorage
+      let challenges = JSON.parse(localStorage.getItem('px_challenges') || '[]');
+      challenges.push(challenge);
+      localStorage.setItem('px_challenges', JSON.stringify(challenges));
+
+      // 如果已登录，也可以发送到后端
+      if (authState.token) {
+        // 这里可以调用API保存到后端
+        // apiPost('/api/challenges', challenge).catch(e => console.error('保存失败:', e));
+      }
+    }
+
+    // 生成剧情开篇
+    function generateStoryOpening(challenge) {
+      const participantsText = challenge.participants.includes('mirror') 
+        ? '你与镜像Bot' 
+        : challenge.participants.includes('other')
+        ? '你与邀请的参与者'
+        : '你';
+      
+      const tagsText = challenge.tags.join('、');
+      const publicText = challenge.isPublic ? '（对外开放共创）' : '（仅自己可见）';
+
+      return `【${challenge.title}】${publicText}
+
+${challenge.description}
+
+参与者：${participantsText}
+偏好标签：${tagsText}
+
+${challenge.initialPrompt}
+
+---
+
+剧情开始...`;
+    }
+
+    // 显示创建的挑战
+    function displayCreatedChallenge(challenge, storyOpening) {
+      const card = document.getElementById('createdChallengeCard');
+      card.innerHTML = `
+        <div class="challenge-title">${challenge.title}</div>
+        <div class="challenge-desc">
+          <p><strong>描述：</strong>${challenge.description}</p>
+          <p style="margin-top:12px;"><strong>参与者：</strong>${challenge.participants.map(p => p === 'mirror' ? '🤖 镜像Bot' : '👤 邀请他人').join('、')}</p>
+          <p style="margin-top:8px;"><strong>偏好标签：</strong>${challenge.tags.map(t => `<span style="display:inline-block;padding:4px 8px;margin:2px;border-radius:6px;background:rgba(124,93,255,0.2);font-size:12px;">${t}</span>`).join('')}</p>
+          <p style="margin-top:12px;"><strong>开放状态：</strong>${challenge.isPublic ? '✅ 对外开放' : '🔒 仅自己可见'}</p>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;border:1px solid var(--border);">
+          <div style="font-weight:700;margin-bottom:8px;color:var(--accent);">剧情开篇：</div>
+          <div style="white-space:pre-wrap;line-height:1.8;font-size:13px;">${storyOpening}</div>
+        </div>
+      `;
+      document.getElementById('createdChallengeResult').style.display = 'block';
+      document.getElementById('createdChallengeResult').scrollIntoView({ behavior: 'smooth' });
+      
+      // 保存生成的剧情开篇
+      challenge.storyOpening = storyOpening;
+      updateChallengeInStorage(challenge);
+    }
+
+    // 更新存储中的挑战
+    function updateChallengeInStorage(updatedChallenge) {
+      let challenges = JSON.parse(localStorage.getItem('px_challenges') || '[]');
+      const index = challenges.findIndex(c => c.id === updatedChallenge.id);
+      if (index !== -1) {
+        challenges[index] = updatedChallenge;
+        localStorage.setItem('px_challenges', JSON.stringify(challenges));
+      }
+    }
+
+    // 重置创建表单
+    function resetCreateForm() {
+      document.getElementById('createChallengeForm').reset();
+      document.querySelectorAll('.participant-option').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('#preferenceTags .tag').forEach(el => el.classList.remove('selected'));
+      document.getElementById('publicLabel').textContent = '仅自己可见';
+      document.getElementById('createdChallengeResult').style.display = 'none';
+    }
+
+    // 从挑战开始剧情
+    function startStoryFromChallenge() {
+      const challenges = JSON.parse(localStorage.getItem('px_challenges') || '[]');
+      if (challenges.length === 0) return;
+      const latestChallenge = challenges[challenges.length - 1];
+      
+      // 保存挑战信息到sessionStorage，供故事页面使用
+      sessionStorage.setItem('px_current_challenge', JSON.stringify(latestChallenge));
+
+      // 🧬 写回：接受挑战并进入剧情（completion）
+      if (typeof PXEvolution !== 'undefined' && typeof EVENT_TYPES !== 'undefined') {
+        PXEvolution.recordEvent(EVENT_TYPES.COMPLETION, {
+          source: 'challenge',
+          completion_rate: 1.0,
+          challenge_id: latestChallenge.id,
+          task_type: latestChallenge.taskType || latestChallenge.type || 'unknown',
+          tags: (latestChallenge.tags || []).slice(0, 10)
+        });
+      }
+      
+      // 跳转到故事页面或首页的故事区域
+      window.location.href = './app.html';
+    }
+
+    // 查看挑战详情
+    function viewChallengeDetails() {
+      alert('挑战详情功能开发中...');
+    }
+
+    // 分享挑战
+    function shareChallenge() {
+      const challenges = JSON.parse(localStorage.getItem('px_challenges') || '[]');
+      if (challenges.length === 0) return;
+      const latestChallenge = challenges[challenges.length - 1];
+      
+      if (navigator.share) {
+        navigator.share({
+          title: latestChallenge.title,
+          text: latestChallenge.description,
+          url: window.location.href
+        }).catch(() => {
+          copyChallengeLink(latestChallenge);
+        });
+      } else {
+        copyChallengeLink(latestChallenge);
+      }
+    }
+
+    // 复制挑战链接
+    function copyChallengeLink(challenge) {
+      const link = `${window.location.origin}${window.location.pathname}?challenge=${challenge.id}`;
+      navigator.clipboard.writeText(link).then(() => {
+        alert('挑战链接已复制到剪贴板！');
+      }).catch(() => {
+        alert('链接：' + link);
+      });
+    }
+
+    // 初始化
+    init();
+  </script>
+</body>
+</html>
+

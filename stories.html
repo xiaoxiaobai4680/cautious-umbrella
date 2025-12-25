@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>剧本管理 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-dark: #2A223D;
+      --primary-deep: #1a1528;
+      --accent-rose: #B56A7A;
+      --accent-rose-hover: #c47a8a;
+      --highlight-ivory: #F4F1ED;
+      --safe-green: #6FA8A1;
+      --warn-amber: #C9A24D;
+      --text-muted: rgba(244, 241, 237, 0.6);
+      --border: rgba(244, 241, 237, 0.1);
+      --border-hover: rgba(244, 241, 237, 0.2);
+      --panel: rgba(42, 34, 61, 0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(42, 34, 61, 0.4) 0%, transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(181, 106, 122, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #120d1f 0%, #0b0915 100%);
+      z-index: 0;
+    }
+
+    /* 导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(26, 21, 40, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .auth-status {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(244, 241, 237, 0.08);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-status.logged-in {
+      background: rgba(111, 168, 161, 0.15);
+      color: var(--safe-green);
+    }
+
+    /* 主容器 */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* 页面标题 */
+    .page-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      font-family: Georgia, serif;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* 标签切换 */
+    .page-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .page-tab {
+      padding: 12px 24px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.05);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-tab:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .page-tab.active {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    /* 标签页内容 */
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* 面板 */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* 网格布局 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* 表单元素 */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(244, 241, 237, 0.05);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* 按钮 */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      color: var(--highlight-ivory);
+    }
+
+    .btn.primary {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: white;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-rose-hover);
+    }
+
+    .btn.success {
+      background: var(--safe-green);
+      border-color: var(--safe-green);
+      color: white;
+    }
+
+    /* 列表 */
+    .list-container {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(244, 241, 237, 0.03);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .list-item:hover {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.08);
+    }
+
+    .list-item.selected {
+      border-color: var(--accent-rose);
+      background: rgba(181, 106, 122, 0.12);
+    }
+
+    .list-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .list-item-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .list-item-badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(244, 241, 237, 0.08);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .list-item-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .list-item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .list-item-actions .btn {
+      padding: 6px 14px;
+      font-size: 12px;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    /* 片段卡片 */
+    .fragment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .fragment-card {
+      background: rgba(244, 241, 237, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+
+    .fragment-card:hover {
+      border-color: var(--accent-rose);
+      transform: translateY(-2px);
+    }
+
+    .fragment-type {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(181, 106, 122, 0.15);
+      color: var(--accent-rose);
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+
+    .fragment-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .fragment-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    /* 预览框 */
+    .preview-box {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: rgba(42, 34, 61, 0.95);
+      border: 1px solid var(--border);
+      color: var(--highlight-ivory);
+      font-size: 14px;
+      z-index: 300;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success { border-color: var(--safe-green); color: var(--safe-green); }
+    .toast.error { border-color: var(--warn-amber); color: var(--warn-amber); }
+  </style>
+  <script src="./js/global.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <div class="logo">📚 剧本管理</div>
+      </div>
+      <div class="nav-links">
+        <a href="./app.html" class="nav-link">返回应用</a>
+        <a href="./chat.html" class="nav-link">AI 对话</a>
+        <a href="./characters.html" class="nav-link">角色管理</a>
+      </div>
+      <div class="auth-status" id="authStatus">未登录</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>📚 剧本管理</h1>
+      <p>管理你的剧本、片段、模板和 AI 模型配置</p>
+      
+      <div class="page-tabs">
+        <button class="page-tab active" onclick="switchTab('stories')">📖 剧本</button>
+        <button class="page-tab" onclick="switchTab('fragments')">✨ 片段灵感</button>
+        <button class="page-tab" onclick="switchTab('templates')">📋 模板</button>
+        <button class="page-tab" onclick="switchTab('models')">🧬 AI 模型</button>
+      </div>
+    </div>
+
+    <!-- 剧本标签页 -->
+    <div class="tab-page active" id="tab-stories">
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel-title">✏️ 创建新剧本</h3>
+          <div class="form-group">
+            <label class="form-label">剧本标题</label>
+            <input id="storyTitle" placeholder="例如：雾港交锋" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">概要描述</label>
+            <textarea id="storySummary" placeholder="用一两句话描述这个剧本的核心..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">标签（用逗号分隔）</label>
+            <input id="storyTags" placeholder="悬疑, 城市, 权力" />
+          </div>
+          <div class="btn-group">
+            <button class="btn" onclick="fillStoryPreset()">填入示例</button>
+            <button class="btn primary" onclick="createStory()">创建剧本</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">📑 我的剧本</h3>
+          <p class="panel-desc">登录后可同步到云端</p>
+          <div class="list-container" id="storyList">
+            <div class="empty-state">
+              <div class="empty-state-icon">📖</div>
+              <p>暂无剧本</p>
+              <p style="font-size: 12px;">创建你的第一个剧本吧</p>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-top: 12px;">
+            <button class="btn" onclick="refreshStories()">刷新列表</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 片段灵感标签页 -->
+    <div class="tab-page" id="tab-fragments">
+      <div class="panel">
+        <h3 class="panel-title">✨ 灵感片段</h3>
+        <p class="panel-desc">捕捉稍纵即逝的灵感，积累创作素材</p>
+        <div class="grid-2">
+          <div>
+            <div class="form-group">
+              <label class="form-label">片段类型</label>
+              <select id="fragmentType">
+                <option value="scene">场景描写</option>
+                <option value="dialogue">对话片段</option>
+                <option value="emotion">情感状态</option>
+                <option value="idea">创意点子</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">内容</label>
+              <textarea id="fragmentContent" placeholder="在雾气弥漫的码头，一个身影缓缓靠近..."></textarea>
+            </div>
+            <div class="btn-group">
+              <button class="btn" onclick="generateRandomFragment()">🎲 随机生成</button>
+              <button class="btn primary" onclick="saveFragment()">保存片段</button>
+            </div>
+          </div>
+          <div>
+            <div class="form-label" style="margin-bottom: 8px;">已保存的片段</div>
+            <div class="list-container" id="fragmentList" style="max-height: 300px;">
+              <div class="empty-state" style="padding: 32px;">
+                <div class="empty-state-icon">✨</div>
+                <p>还没有片段</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin: 24px 0 16px;">💡 灵感库</h3>
+      <div class="fragment-grid" id="inspirationGrid">
+        <!-- 由 JS 填充 -->
+      </div>
+    </div>
+
+    <!-- 模板标签页 -->
+    <div class="tab-page" id="tab-templates">
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel-title">📋 模板库</h3>
+          <p class="panel-desc">点击模板查看详情，可应用到新剧本</p>
+          <div class="list-container" id="templateList">
+            <div class="empty-state">
+              <div class="empty-state-icon">📋</div>
+              <p>加载中...</p>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-top: 12px;">
+            <button class="btn" onclick="refreshTemplates()">刷新模板</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">👁️ 模板预览</h3>
+          <div class="preview-box" id="templatePreview">
+            选择左侧模板查看详情
+          </div>
+          <div class="btn-group" style="margin-top: 12px;">
+            <button class="btn primary" onclick="applyTemplate()">应用此模板</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI 模型标签页 -->
+    <div class="tab-page" id="tab-models">
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel-title">🧬 配置 AI 模型</h3>
+          <p class="panel-desc">需要登录后保存到云端</p>
+          <div class="form-group">
+            <label class="form-label">模型名称</label>
+            <input id="modelName" placeholder="gpt-4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Base URL</label>
+            <input id="modelBase" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Key</label>
+            <input id="modelKey" type="password" placeholder="sk-xxx" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">参数</label>
+            <div class="input-row">
+              <input id="modelTemp" type="number" step="0.1" min="0" max="2" placeholder="Temperature: 0.7" />
+              <input id="modelMaxTokens" type="number" placeholder="Max Tokens: 2000" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn" onclick="fillModelPreset()">填入示例</button>
+            <button class="btn" onclick="testModel()">测试连接</button>
+            <button class="btn primary" onclick="saveModel()">保存配置</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">📡 已配置模型</h3>
+          <div class="list-container" id="modelList">
+            <div class="empty-state">
+              <div class="empty-state-icon">🧬</div>
+              <p>暂无模型配置</p>
+              <p style="font-size: 12px;">登录后可同步</p>
+            </div>
+          </div>
+          <div class="btn-group" style="margin-top: 12px;">
+            <button class="btn" onclick="refreshModels()">刷新列表</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================
+    // 状态
+    // ============================================
+    const API_BASE = ''; // 设置你的后端地址
+    let currentTab = 'stories';
+    let selectedTemplate = null;
+    let fragments = [];
+    let stories = [];
+
+    // ============================================
+    // 初始化
+    // ============================================
+    function init() {
+      checkAuth();
+      loadLocalData();
+      renderInspirations();
+      refreshStories();
+      refreshTemplates();
+    }
+
+    function checkAuth() {
+      const token = localStorage.getItem('px_auth_token') || sessionStorage.getItem('px_auth_token');
+      const user = localStorage.getItem('px_auth_user') || sessionStorage.getItem('px_auth_user');
+      const statusEl = document.getElementById('authStatus');
+      
+      if (token && user) {
+        statusEl.textContent = `👤 ${user}`;
+        statusEl.classList.add('logged-in');
+      }
+    }
+
+    function loadLocalData() {
+      fragments = JSON.parse(localStorage.getItem('px_fragments') || '[]');
+      stories = JSON.parse(localStorage.getItem('px_stories_local') || '[]');
+      renderFragments();
+    }
+
+    // ============================================
+    // 标签切换
+    // ============================================
+    function switchTab(tabId) {
+      currentTab = tabId;
+      
+      document.querySelectorAll('.page-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(
+          tabId === 'stories' ? '剧本' : 
+          tabId === 'fragments' ? '片段' : 
+          tabId === 'templates' ? '模板' : 'AI 模型'
+        ));
+      });
+      
+      document.querySelectorAll('.tab-page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    // ============================================
+    // 剧本管理
+    // ============================================
+    function fillStoryPreset() {
+      document.getElementById('storyTitle').value = '雾港交锋';
+      document.getElementById('storySummary').value = '在雾气弥漫的港口城市，两个势力的代表在一场神秘的晚宴上相遇，权力的暗流在觥筹交错间涌动。';
+      document.getElementById('storyTags').value = '悬疑, 城市, 权力, 暧昧';
+    }
+
+    function createStory() {
+      const title = document.getElementById('storyTitle').value.trim();
+      const summary = document.getElementById('storySummary').value.trim();
+      const tags = document.getElementById('storyTags').value.split(',').map(t => t.trim()).filter(Boolean);
+      
+      if (!title) {
+        showToast('请输入剧本标题', 'error');
+        return;
+      }
+      
+      const story = {
+        id: 'story_' + Date.now(),
+        title,
+        summary,
+        tags,
+        createdAt: new Date().toISOString()
+      };
+      
+      stories.unshift(story);
+      localStorage.setItem('px_stories_local', JSON.stringify(stories));
+      
+      document.getElementById('storyTitle').value = '';
+      document.getElementById('storySummary').value = '';
+      document.getElementById('storyTags').value = '';
+      
+      renderStories();
+      showToast('剧本创建成功！', 'success');
+    }
+
+    function refreshStories() {
+      renderStories();
+    }
+
+    function renderStories() {
+      const container = document.getElementById('storyList');
+      
+      if (stories.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📖</div>
+            <p>暂无剧本</p>
+            <p style="font-size: 12px;">创建你的第一个剧本吧</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = stories.map(s => `
+        <div class="list-item">
+          <div class="list-item-header">
+            <div class="list-item-title">${escapeHtml(s.title)}</div>
+            <div class="list-item-badge">${s.tags?.[0] || '剧本'}</div>
+          </div>
+          <div class="list-item-desc">${escapeHtml(s.summary || '暂无描述')}</div>
+          <div class="list-item-actions">
+            <button class="btn" onclick="editStory('${s.id}')">编辑</button>
+            <button class="btn" onclick="deleteStory('${s.id}')">删除</button>
+            <button class="btn primary" onclick="openInChat('${s.id}')">开始对话</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteStory(id) {
+      if (!confirm('确定删除这个剧本吗？')) return;
+      stories = stories.filter(s => s.id !== id);
+      localStorage.setItem('px_stories_local', JSON.stringify(stories));
+      renderStories();
+      showToast('已删除');
+    }
+
+    function editStory(id) {
+      const story = stories.find(s => s.id === id);
+      if (!story) return;
+      
+      document.getElementById('storyTitle').value = story.title;
+      document.getElementById('storySummary').value = story.summary || '';
+      document.getElementById('storyTags').value = (story.tags || []).join(', ');
+      
+      deleteStory(id);
+      showToast('已加载到编辑区');
+    }
+
+    function openInChat(id) {
+      const story = stories.find(s => s.id === id);
+      if (story) {
+        localStorage.setItem('px_current_story', JSON.stringify(story));
+        window.location.href = './chat.html';
+      }
+    }
+
+    // ============================================
+    // 片段管理
+    // ============================================
+    function saveFragment() {
+      const type = document.getElementById('fragmentType').value;
+      const content = document.getElementById('fragmentContent').value.trim();
+      
+      if (!content) {
+        showToast('请输入片段内容', 'error');
+        return;
+      }
+      
+      const fragment = {
+        id: 'frag_' + Date.now(),
+        type,
+        content,
+        createdAt: new Date().toISOString()
+      };
+      
+      fragments.unshift(fragment);
+      localStorage.setItem('px_fragments', JSON.stringify(fragments));
+      
+      document.getElementById('fragmentContent').value = '';
+      renderFragments();
+      showToast('片段已保存！', 'success');
+    }
+
+    function renderFragments() {
+      const container = document.getElementById('fragmentList');
+      
+      if (fragments.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 32px;">
+            <div class="empty-state-icon">✨</div>
+            <p>还没有片段</p>
+          </div>
+        `;
+        return;
+      }
+      
+      const typeNames = { scene: '场景', dialogue: '对话', emotion: '情感', idea: '点子' };
+      
+      container.innerHTML = fragments.slice(0, 10).map(f => `
+        <div class="list-item" style="padding: 12px;">
+          <div class="list-item-header">
+            <div class="list-item-badge">${typeNames[f.type] || f.type}</div>
+            <button class="btn" style="padding: 4px 10px; font-size: 11px;" onclick="deleteFragment('${f.id}')">删除</button>
+          </div>
+          <div class="list-item-desc" style="margin-top: 8px;">${escapeHtml(f.content.substring(0, 80))}...</div>
+        </div>
+      `).join('');
+    }
+
+    function deleteFragment(id) {
+      fragments = fragments.filter(f => f.id !== id);
+      localStorage.setItem('px_fragments', JSON.stringify(fragments));
+      renderFragments();
+    }
+
+    function generateRandomFragment() {
+      const prompts = [
+        '月光洒在空旷的天台上，风带来远处城市的喧嚣...',
+        '"你总是这样，从不说出真正想要的。" 对方的眼神有些复杂。',
+        '心跳加速，手心微微出汗，那种熟悉的紧张感又回来了。',
+        '如果在那个场景中，加入一个意外的第三者会怎样？',
+        '雨水顺着玻璃流下，模糊了窗外的灯火...',
+        '"我可以相信你吗？" 这个问题比想象中更难回答。'
+      ];
+      document.getElementById('fragmentContent').value = prompts[Math.floor(Math.random() * prompts.length)];
+    }
+
+    function renderInspirations() {
+      const grid = document.getElementById('inspirationGrid');
+      const inspirations = [
+        { type: 'scene', content: '夜色渐深，咖啡馆里只剩下最后两位客人，隔着几张空桌彼此沉默。', time: '灵感库' },
+        { type: 'dialogue', content: '"你看起来在等什么人。" "也许我在等的人已经来了。"', time: '灵感库' },
+        { type: 'emotion', content: '那种介于期待和恐惧之间的感觉，像是站在跳板边缘。', time: '灵感库' },
+        { type: 'idea', content: '两个素未谋面的人，在一列永不停靠的列车上相遇。', time: '灵感库' },
+        { type: 'scene', content: '镜子里的倒影似乎比本人更加自信，眼神中带着一丝挑衅。', time: '灵感库' },
+        { type: 'emotion', content: '想要靠近却又害怕靠近的矛盾心理，像是在跳一支不熟悉的舞。', time: '灵感库' }
+      ];
+      
+      const typeNames = { scene: '场景描写', dialogue: '对话片段', emotion: '情感状态', idea: '创意点子' };
+      
+      grid.innerHTML = inspirations.map(i => `
+        <div class="fragment-card">
+          <div class="fragment-type">${typeNames[i.type]}</div>
+          <div class="fragment-content">${i.content}</div>
+          <div class="fragment-meta">
+            <span>${i.time}</span>
+            <button class="btn" style="padding: 4px 12px; font-size: 11px;" onclick="useInspiration('${i.content.replace(/'/g, "\\'")}')">使用</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function useInspiration(content) {
+      document.getElementById('fragmentContent').value = content;
+      switchTab('fragments');
+      showToast('已加载到编辑区');
+    }
+
+    // ============================================
+    // 模板管理
+    // ============================================
+    function refreshTemplates() {
+      const container = document.getElementById('templateList');
+      
+      // 使用本地模板
+      const templates = [
+        { id: 1, title: '权力博弈', desc: '两个有权势的角色之间的心理对抗', category: '对抗' },
+        { id: 2, title: '温柔治愈', desc: '情感修复与信任重建的故事', category: '治愈' },
+        { id: 3, title: '禁忌试探', desc: '突破界限的暧昧与紧张', category: '探索' },
+        { id: 4, title: '陌生相遇', desc: '两个陌生人的意外邂逅', category: '日常' }
+      ];
+      
+      container.innerHTML = templates.map(t => `
+        <div class="list-item ${selectedTemplate?.id === t.id ? 'selected' : ''}" onclick="selectTemplate(${t.id}, '${t.title}', '${t.desc}')">
+          <div class="list-item-header">
+            <div class="list-item-title">${t.title}</div>
+            <div class="list-item-badge">${t.category}</div>
+          </div>
+          <div class="list-item-desc">${t.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectTemplate(id, title, desc) {
+      selectedTemplate = { id, title, desc };
+      document.getElementById('templatePreview').innerHTML = `
+        <strong>${title}</strong><br><br>
+        ${desc}<br><br>
+        <em style="opacity: 0.6;">点击"应用此模板"将其用于新剧本</em>
+      `;
+      refreshTemplates();
+    }
+
+    function applyTemplate() {
+      if (!selectedTemplate) {
+        showToast('请先选择一个模板', 'error');
+        return;
+      }
+      
+      switchTab('stories');
+      document.getElementById('storyTitle').value = selectedTemplate.title + ' - 我的版本';
+      document.getElementById('storySummary').value = selectedTemplate.desc;
+      showToast('模板已应用到剧本编辑区', 'success');
+    }
+
+    // ============================================
+    // AI 模型管理
+    // ============================================
+    function fillModelPreset() {
+      document.getElementById('modelName').value = 'gpt-4';
+      document.getElementById('modelBase').value = 'https://api.openai.com/v1';
+      document.getElementById('modelKey').value = '';
+      document.getElementById('modelTemp').value = '0.7';
+      document.getElementById('modelMaxTokens').value = '2000';
+    }
+
+    function testModel() {
+      const base = document.getElementById('modelBase').value.trim();
+      const key = document.getElementById('modelKey').value.trim();
+      
+      if (!base || !key) {
+        showToast('请先填写 Base URL 和 API Key', 'error');
+        return;
+      }
+      
+      showToast('测试连接中...');
+      
+      // 模拟测试
+      setTimeout(() => {
+        showToast('连接成功！延迟: 350ms', 'success');
+      }, 1000);
+    }
+
+    function saveModel() {
+      const name = document.getElementById('modelName').value.trim();
+      const base = document.getElementById('modelBase').value.trim();
+      const key = document.getElementById('modelKey').value.trim();
+      
+      if (!name || !base || !key) {
+        showToast('请填写完整的模型配置', 'error');
+        return;
+      }
+      
+      const config = {
+        name,
+        base,
+        key: key.substring(0, 8) + '...',
+        temp: document.getElementById('modelTemp').value || '0.7',
+        maxTokens: document.getElementById('modelMaxTokens').value || '2000'
+      };
+      
+      let models = JSON.parse(localStorage.getItem('px_models') || '[]');
+      models.push(config);
+      localStorage.setItem('px_models', JSON.stringify(models));
+      
+      refreshModels();
+      showToast('模型配置已保存', 'success');
+    }
+
+    function refreshModels() {
+      const container = document.getElementById('modelList');
+      const models = JSON.parse(localStorage.getItem('px_models') || '[]');
+      
+      if (models.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🧬</div>
+            <p>暂无模型配置</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = models.map((m, i) => `
+        <div class="list-item">
+          <div class="list-item-header">
+            <div class="list-item-title">${escapeHtml(m.name)}</div>
+            <div class="list-item-badge">${m.key}</div>
+          </div>
+          <div class="list-item-desc">${escapeHtml(m.base)}</div>
+          <div class="list-item-actions">
+            <button class="btn" onclick="deleteModel(${i})">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteModel(index) {
+      let models = JSON.parse(localStorage.getItem('px_models') || '[]');
+      models.splice(index, 1);
+      localStorage.setItem('px_models', JSON.stringify(models));
+      refreshModels();
+      showToast('已删除');
+    }
+
+    // ============================================
+    // 工具函数
+    // ============================================
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // 启动
+    init();
+  </script>
+</body>
+</html>

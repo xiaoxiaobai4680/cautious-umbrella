@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>起始情境 · Mirror Desire</title>
+  <link rel="stylesheet" href="./css/theme.css" />
+  <style>
+    /* 页面特定样式 */
+    :root {
+      --primary-deep: #1a1528;
+      --panel: rgba(42, 34, 61, 0.6);
+      --accent-rose: #B56A7A;
+      --accent-rose-glow: rgba(181, 106, 122, 0.3);
+      --safe-green: #6FA8A1;
+      --highlight-ivory: #F4F1ED;
+      --text-muted: rgba(244, 241, 237, 0.55);
+      --border-subtle: rgba(244, 241, 237, 0.1);
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", serif;
+      background: var(--primary-deep);
+      color: var(--highlight-ivory);
+      min-height: 100vh;
+      line-height: 1.9;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(42,34,61,0.4) 0%, transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(181, 106, 122, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #120d1f 0%, #0b0915 100%);
+      z-index: 0;
+      animation: breathe 12s ease-in-out infinite;
+    }
+    
+    @keyframes breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.95; }
+    }
+    
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 24px 120px;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    /* 进度指示器 */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      z-index: 100;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-rose), var(--safe-green));
+      width: 0%;
+      transition: width 0.6s ease;
+    }
+    
+    /* 情境编号 */
+    .scenario-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: rgba(181, 106, 122, 0.15);
+      border: 1px solid rgba(181, 106, 122, 0.3);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--accent-rose);
+      letter-spacing: 1px;
+      margin-bottom: 32px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* 情境卡片 */
+    .scenario-card {
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 48px 40px;
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(255,255,255,0.03);
+      animation: fadeInUp 0.8s ease;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    
+    .scenario-card.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 情境文本 */
+    .scenario-text {
+      font-size: 20px;
+      line-height: 2.2;
+      color: var(--highlight-ivory);
+      margin-bottom: 48px;
+      text-align: center;
+    }
+    
+    .scenario-text .line {
+      display: block;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: lineReveal 0.6s ease forwards;
+    }
+    
+    .scenario-text .line:nth-child(1) { animation-delay: 0.3s; }
+    .scenario-text .line:nth-child(2) { animation-delay: 0.6s; }
+    .scenario-text .line:nth-child(3) { animation-delay: 0.9s; }
+    .scenario-text .line:nth-child(4) { animation-delay: 1.2s; }
+    .scenario-text .line:nth-child(5) { animation-delay: 1.5s; }
+    .scenario-text .line:nth-child(6) { animation-delay: 1.8s; }
+    .scenario-text .line:nth-child(7) { animation-delay: 2.1s; }
+    .scenario-text .line:nth-child(8) { animation-delay: 2.4s; }
+    
+    @keyframes lineReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .scenario-text .emphasis {
+      color: var(--accent-rose);
+      font-style: italic;
+    }
+    
+    .scenario-text .pause {
+      display: block;
+      height: 24px;
+    }
+    
+    /* 选择区域 */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeIn 0.6s ease 2.8s forwards;
+    }
+    
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 28px;
+      background: rgba(244, 241, 237, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      color: var(--highlight-ivory);
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      text-align: left;
+    }
+    
+    .choice-btn:hover {
+      background: rgba(181, 106, 122, 0.12);
+      border-color: var(--accent-rose);
+      transform: translateX(8px);
+      box-shadow: 0 4px 20px var(--accent-rose-glow);
+    }
+    
+    .choice-btn:active {
+      transform: translateX(4px) scale(0.98);
+    }
+    
+    .choice-btn.selected {
+      background: rgba(181, 106, 122, 0.2);
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 30px var(--accent-rose-glow);
+    }
+    
+    .choice-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    
+    .choice-label {
+      flex: 1;
+    }
+    
+    .choice-arrow {
+      color: var(--accent-rose);
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: all 0.3s ease;
+    }
+    
+    .choice-btn:hover .choice-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    
+    /* 底部提示 */
+    .hint {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 13px;
+      color: var(--text-muted);
+      opacity: 0;
+      animation: fadeIn 0.6s ease 3.2s forwards;
+    }
+    
+    /* 过渡动画 */
+    .scenario-card.exiting {
+      animation: fadeOutDown 0.5s ease forwards;
+    }
+    
+    @keyframes fadeOutDown {
+      to { opacity: 0; transform: translateY(-30px); }
+    }
+    
+    /* 结果页 */
+    .result-card {
+      text-align: center;
+    }
+    
+    .result-card h2 {
+      font-size: 28px;
+      font-weight: 400;
+      margin-bottom: 24px;
+      color: var(--highlight-ivory);
+    }
+    
+    .result-summary {
+      background: rgba(244, 241, 237, 0.05);
+      border-radius: 16px;
+      padding: 32px;
+      margin: 32px 0;
+      text-align: left;
+    }
+    
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    
+    .result-item:last-child {
+      border-bottom: none;
+    }
+    
+    .result-label {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    
+    .result-value {
+      color: var(--accent-rose);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .result-insight {
+      margin: 32px 0;
+      padding: 24px;
+      background: rgba(111, 168, 161, 0.1);
+      border: 1px solid rgba(111, 168, 161, 0.2);
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--highlight-ivory);
+    }
+    
+    .continue-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 36px;
+      background: var(--accent-rose);
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 24px;
+    }
+    
+    .continue-btn:hover {
+      background: #c47a8a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-rose-glow);
+    }
+    
+    /* 停留时间指示器 */
+    .dwell-indicator {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 8px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      opacity: 0.6;
+      z-index: 50;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 640px) {
+      .container {
+        padding: 40px 20px 100px;
+      }
+      
+      .scenario-card {
+        padding: 36px 24px;
+        border-radius: 20px;
+      }
+      
+      .scenario-text {
+        font-size: 18px;
+        line-height: 2;
+      }
+      
+      .choice-btn {
+        padding: 16px 20px;
+        font-size: 15px;
+      }
+    }
+  </style>
+  <script src="./js/global.js"></script>
+  <script src="./js/evolution.js"></script>
+</head>
+<body>
+  <!-- 进度条 -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  
+  <!-- 停留时间指示器 -->
+  <div class="dwell-indicator" id="dwellIndicator">停留时间: 0s</div>
+  
+  <div class="container">
+    <!-- 情境容器 -->
+    <div id="scenarioContainer"></div>
+  </div>
+
+  <script>
+    // ============================================
+    // 情境数据定义
+    // ============================================
+    const scenarios = [
+      {
+        id: "START_01",
+        badge: "起始情境 · 01",
+        title: "被注意到的那一刻",
+        drive_core_focus: ["emotional", "imaginal"],
+        core_tension: "being_seen_without_demand",
+        text: [
+          "你进入了一个安静而不需要解释的空间。",
+          "",
+          "这里没有要求你表现什么，也没有期待你立刻回应。",
+          "",
+          "只是有一种感觉——",
+          "<em>你被注意到了。</em>",
+          "",
+          "那种注意并不急切，",
+          "更像是在等待你准备好。",
+          "",
+          "你意识到，只要你愿意，这个空间会慢慢靠近你。"
+        ],
+        choices: [
+          { id: "approach", label: "让这种注意继续靠近", icon: "🌊" },
+          { id: "observe", label: "保持现在的距离，先观察", icon: "👁️" },
+          { id: "retreat", label: "后退一步，确认这是安全的", icon: "🛡️" }
+        ],
+        weights: {
+          approach: { attachment_level: 0.15, imagery_strength: 0.12 },
+          observe: { safety_dependency: 0.1, psychological_sensitivity: 0.15 },
+          retreat: { prefrontal_inhibition: 0.12, internal_conflict: 0.08 }
+        },
+        dimensions_affected: ["attachment_level", "safety_dependency", "imagery_strength"]
+      },
+      {
+        id: "START_02",
+        badge: "起始情境 · 02",
+        title: "边界被轻轻触碰",
+        drive_core_focus: ["somatic", "power_dynamic"],
+        core_tension: "boundary_awareness",
+        text: [
+          "你察觉到一种变化。",
+          "",
+          "并不是发生了什么，",
+          "而是你原本习以为常的边界，",
+          "<em>被轻轻地注意到了。</em>",
+          "",
+          "没有人越过它。",
+          "",
+          "但你知道——",
+          "如果你点头，这条线是可以被重新定义的。"
+        ],
+        choices: [
+          { id: "allow", label: "允许这条边界被重新讨论", icon: "🔓" },
+          { id: "hold", label: "明确表示：现在到这里就好", icon: "✋" },
+          { id: "reverse", label: "反过来，去触碰对方的边界", icon: "⚡" }
+        ],
+        weights: {
+          allow: { submission_tolerance: 0.12, trust: 0.15 },
+          hold: { boundary_strength: 0.15, safety_dependency: 0.1 },
+          reverse: { control_desire: 0.18, initiative_drive: 0.12 }
+        },
+        dimensions_affected: ["control_desire", "submission_tolerance", "boundary_strength"]
+      },
+      {
+        id: "START_03",
+        badge: "起始情境 · 03",
+        title: "被引导，还是自己走？",
+        drive_core_focus: ["imaginal", "emotional", "power_dynamic"],
+        core_tension: "guidance_vs_autonomy",
+        text: [
+          "有两条路在你面前展开。",
+          "",
+          "一条清晰、稳定、已经有人替你考虑好了节奏。",
+          "",
+          "另一条模糊、自由，但一切都需要你自己决定。",
+          "",
+          "你意识到，",
+          "真正的选择不在路上，",
+          "而在于——",
+          "<em>你是否愿意把方向暂时交出去。</em>"
+        ],
+        choices: [
+          { id: "guided", label: "把节奏交给引导者", icon: "🤲" },
+          { id: "self", label: "自己慢慢探索", icon: "🧭" },
+          { id: "switch", label: "在两者之间来回切换", icon: "🔄" }
+        ],
+        weights: {
+          guided: { guided_desire: 0.2, safety_dependency: 0.1 },
+          self: { initiative_drive: 0.18, autonomy: 0.15 },
+          switch: { internal_conflict: 0.1, flexibility: 0.15 }
+        },
+        dimensions_affected: ["guided_desire", "initiative_drive", "internal_conflict"]
+      }
+    ];
+
+    // ============================================
+    // 状态管理
+    // ============================================
+    let currentIndex = 0;
+    let startTime = Date.now();
+    let dwellTimes = [];
+    let userChoices = [];
+    let dimensionWeights = {
+      attachment_level: 0,
+      safety_dependency: 0,
+      imagery_strength: 0,
+      psychological_sensitivity: 0,
+      prefrontal_inhibition: 0,
+      internal_conflict: 0,
+      submission_tolerance: 0,
+      trust: 0,
+      boundary_strength: 0,
+      control_desire: 0,
+      initiative_drive: 0,
+      guided_desire: 0,
+      autonomy: 0,
+      flexibility: 0
+    };
+
+    // ============================================
+    // 渲染函数
+    // ============================================
+    function renderScenario(index) {
+      const scenario = scenarios[index];
+      const container = document.getElementById('scenarioContainer');
+      
+      // 构建文本 HTML
+      const textHtml = scenario.text.map((line, i) => {
+        if (line === "") return '<span class="line pause"></span>';
+        return `<span class="line">${line}</span>`;
+      }).join('');
+      
+      // 构建选项 HTML
+      const choicesHtml = scenario.choices.map(choice => `
+        <button class="choice-btn" data-choice-id="${choice.id}" onclick="selectChoice('${choice.id}')">
+          <span class="choice-icon">${choice.icon}</span>
+          <span class="choice-label">${choice.label}</span>
+          <span class="choice-arrow">→</span>
+        </button>
+      `).join('');
+      
+      container.innerHTML = `
+        <div class="scenario-card active" id="currentCard">
+          <div class="scenario-badge">${scenario.badge}</div>
+          <div class="scenario-text">${textHtml}</div>
+          <div class="choices">${choicesHtml}</div>
+          <div class="hint">你的每一个选择都会被记录，但不会被评判</div>
+        </div>
+      `;
+      
+      // 更新进度条
+      document.getElementById('progressFill').style.width = `${((index + 1) / scenarios.length) * 100}%`;
+      
+      // 重置计时
+      startTime = Date.now();
+    }
+
+    function renderResult() {
+      const container = document.getElementById('scenarioContainer');
+      
+      // 计算主导特征
+      const sortedDimensions = Object.entries(dimensionWeights)
+        .filter(([k, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+      
+      // 生成洞察
+      const insight = generateInsight(sortedDimensions, userChoices);
+      
+      // 计算平均停留时间
+      const avgDwell = dwellTimes.length > 0 
+        ? (dwellTimes.reduce((a, b) => a + b, 0) / dwellTimes.length / 1000).toFixed(1)
+        : '0';
+      
+      container.innerHTML = `
+        <div class="scenario-card active result-card">
+          <div class="scenario-badge">探索完成</div>
+          <h2>你的起始轮廓已描绘</h2>
+          
+          <div class="result-summary">
+            <div class="result-item">
+              <span class="result-label">平均停留时间</span>
+              <span class="result-value">${avgDwell}s</span>
+            </div>
+            ${sortedDimensions.map(([dim, val]) => `
+              <div class="result-item">
+                <span class="result-label">${dimensionLabels[dim] || dim}</span>
+                <span class="result-value">+${(val * 100).toFixed(0)}%</span>
+              </div>
+            `).join('')}
+          </div>
+          
+          <div class="result-insight">${insight}</div>
+          
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 24px;">
+            <button class="continue-btn" onclick="goToChat()" style="background: var(--accent-rose);">
+              💬 开始 AI 对话
+              <span>→</span>
+            </button>
+            <button class="continue-btn" onclick="goToApp()" style="background: transparent; border: 1px solid var(--border-subtle);">
+              🏠 返回应用首页
+            </button>
+          </div>
+          <p style="text-align: center; margin-top: 16px; font-size: 12px; color: var(--text-muted);">
+            你的偏好向量已保存，将用于个性化 AI 对话体验
+          </p>
+        </div>
+      `;
+      
+      // 隐藏停留时间指示器
+      document.getElementById('dwellIndicator').style.display = 'none';
+      document.getElementById('progressFill').style.width = '100%';
+      
+      // 保存结果
+      saveResults();
+    }
+
+    const dimensionLabels = {
+      attachment_level: '情感依附',
+      safety_dependency: '安全依赖',
+      imagery_strength: '想象力强度',
+      psychological_sensitivity: '心理敏感度',
+      prefrontal_inhibition: '理性抑制',
+      internal_conflict: '内在冲突',
+      submission_tolerance: '顺从倾向',
+      trust: '信任感',
+      boundary_strength: '边界强度',
+      control_desire: '控制欲望',
+      initiative_drive: '主动驱动',
+      guided_desire: '被引导渴望',
+      autonomy: '自主性',
+      flexibility: '灵活性'
+    };
+
+    function generateInsight(dimensions, choices) {
+      const topDim = dimensions[0]?.[0];
+      const choiceIds = choices.map(c => c.choiceId);
+      
+      // 根据选择模式生成洞察
+      if (choiceIds.includes('retreat') && choiceIds.includes('hold')) {
+        return '你的选择显示出对安全感的高度敏感。这不是退缩，而是一种深思熟虑的保护机制。系统会以更温和的节奏与你同行。';
+      }
+      if (choiceIds.includes('approach') && choiceIds.includes('allow')) {
+        return '你展现出对情感连接和信任的开放态度。这种愿意被看见、被触及的特质，将引导系统进入更深层的共鸣模式。';
+      }
+      if (choiceIds.includes('reverse') || choiceIds.includes('self')) {
+        return '你倾向于掌握主动权，探索自己的边界而非等待被定义。系统会为你保留更多自主空间，让你成为叙事的推动者。';
+      }
+      if (choiceIds.includes('switch') || choiceIds.includes('guided')) {
+        return '你对引导保持开放，同时也珍视自己的节奏。这种灵活性意味着系统可以与你建立动态的互动模式。';
+      }
+      
+      // 默认洞察
+      return '你的选择描绘出独特的欲望轮廓。这些只是起点——在后续的探索中，这些线条会不断被重新理解和修正。';
+    }
+
+    // ============================================
+    // 交互函数
+    // ============================================
+    function selectChoice(choiceId) {
+      const scenario = scenarios[currentIndex];
+      const dwellTime = Date.now() - startTime;
+      
+      // 记录选择
+      userChoices.push({
+        scenarioId: scenario.id,
+        choiceId: choiceId,
+        dwellTime: dwellTime,
+        timestamp: Date.now()
+      });
+      dwellTimes.push(dwellTime);
+
+      // 🧬 写回：起始情境选择 → 偏好演化（choice / hesitation / quick_choice）
+      if (typeof PXEvolution !== 'undefined') {
+        PXEvolution.trackChoice(choiceId, dwellTime, 'fantasy_start');
+      }
+      
+      // 应用权重变化
+      const weights = scenario.weights[choiceId];
+      if (weights) {
+        Object.entries(weights).forEach(([dim, val]) => {
+          dimensionWeights[dim] = (dimensionWeights[dim] || 0) + val;
+        });
+      }
+      
+      // 停留时间加成
+      if (dwellTime > 15000) { // 超过15秒
+        dimensionWeights.psychological_sensitivity = (dimensionWeights.psychological_sensitivity || 0) + 0.05;
+      }
+      
+      // 高亮选中的按钮
+      document.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        if (btn.dataset.choiceId === choiceId) {
+          btn.classList.add('selected');
+        }
+      });
+      
+      // 延迟后切换到下一个情境
+      setTimeout(() => {
+        const card = document.getElementById('currentCard');
+        card.classList.add('exiting');
+        
+        setTimeout(() => {
+          currentIndex++;
+          if (currentIndex < scenarios.length) {
+            renderScenario(currentIndex);
+          } else {
+            renderResult();
+          }
+        }, 500);
+      }, 600);
+    }
+
+    function goToChat() {
+      // 显示提示
+      if (typeof PX !== 'undefined') {
+        PX.Toast.success('正在跳转到 AI 对话...');
+      }
+      setTimeout(() => {
+        window.location.href = './chat.html';
+      }, 500);
+    }
+
+    function goToApp() {
+      window.location.href = './app.html';
+    }
+
+    // 保留旧函数名以兼容
+    function continueExploration() {
+      goToApp();
+    }
+
+    function saveResults() {
+      const results = {
+        choices: userChoices,
+        dwellTimes: dwellTimes,
+        dimensionWeights: dimensionWeights,
+        timestamp: Date.now(),
+        completedAt: new Date().toISOString()
+      };
+      
+      localStorage.setItem('px_fantasy_start', JSON.stringify(results));
+
+      // 🧬 写回：起始情境完成 → 偏好演化事件（completion）
+      if (typeof PXEvolution !== 'undefined' && typeof EVENT_TYPES !== 'undefined') {
+        PXEvolution.recordEvent(EVENT_TYPES.COMPLETION, {
+          source: 'fantasy_start',
+          completion_rate: 1.0,
+          choices: userChoices.slice(0, 10),
+          avg_dwell_ms: dwellTimes.length ? Math.round(dwellTimes.reduce((a, b) => a + b, 0) / dwellTimes.length) : 0
+        });
+      }
+      
+      // 合并到初始配置（如果存在）
+      const existingConfig = localStorage.getItem('px_init_config');
+      if (existingConfig) {
+        try {
+          const config = JSON.parse(existingConfig);
+          config.fantasy_start = results;
+          localStorage.setItem('px_init_config', JSON.stringify(config));
+        } catch (e) {}
+      }
+    }
+
+    // ============================================
+    // 停留时间更新
+    // ============================================
+    setInterval(() => {
+      if (currentIndex < scenarios.length) {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        document.getElementById('dwellIndicator').textContent = `停留时间: ${elapsed}s`;
+      }
+    }, 1000);
+
+    // ============================================
+    // 初始化
+    // ============================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 检查是否有初始配置，根据 drive_core 决定显示顺序
+      const initConfig = localStorage.getItem('px_init_config');
+      if (initConfig) {
+        try {
+          const config = JSON.parse(initConfig);
+          const driveCore = config.drive_core;
+          
+          // 根据 drive_core 重新排序情境
+          if (driveCore) {
+            const scores = scenarios.map((s, i) => {
+              let score = 0;
+              s.drive_core_focus.forEach(focus => {
+                if (driveCore[focus] > 0.3) score += driveCore[focus];
+              });
+              return { index: i, score };
+            });
+            scores.sort((a, b) => b.score - a.score);
+            
+            // 如果有明显偏好，把最匹配的放第一个
+            if (scores[0].score > 0.5) {
+              const first = scenarios.splice(scores[0].index, 1)[0];
+              scenarios.unshift(first);
+            }
+          }
+        } catch (e) {}
+      }
+      
+      renderScenario(0);
+    });
+  </script>
+</body>
+</html>
+
